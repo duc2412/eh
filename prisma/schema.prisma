@@ -1,0 +1,387 @@
+// This is your Prisma schema file
+// Learn more: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ============================================
+// SETTINGS & CONFIGURATION
+// ============================================
+
+model Setting {
+  id        Int      @id @default(autoincrement())
+  key       String   @unique
+  value     String   @db.Text
+  category  String   // 'company', 'contact', 'social', 'seo'
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("settings")
+}
+
+model CompanyInfo {
+  id                  Int      @id @default(autoincrement())
+  companyName         String   @map("company_name")
+  companySlogan       String   @map("company_slogan")
+  companyDescription  String   @db.Text @map("company_description")
+  hotlines            String[]
+  emails              String[]
+  mainAddress         String   @map("main_address")
+  secondaryAddress    String?  @map("secondary_address")
+  workingHours        String?  @map("working_hours")
+  website             String?
+  socialLinks         Json     @map("social_links")
+  totalEmployees      Int      @default(0) @map("total_employees")
+  totalEngineers      Int      @default(0) @map("total_engineers")
+  totalArchitects     Int      @default(0) @map("total_architects")
+  totalProjects       Int      @default(0) @map("total_projects")
+  // Company Thumbnail
+  thumbnailUrl        String?  @map("thumbnail_url")
+  thumbnailAlt        String?  @map("thumbnail_alt")
+  thumbnailTitle      String?  @map("thumbnail_title")
+  // SEO Fields - Auto-generated with optional overrides
+  seoTitle            String?  @map("seo_title")       // Default: companyName
+  seoDescription      String?  @map("seo_description") @db.Text // Default: companyDescription
+  structuredData      Json?    @map("structured_data") // Schema.org Organization markup
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  @@map("company_info")
+}
+
+// ============================================
+// HERO SECTION
+// ============================================
+
+model HeroSlide {
+  id          Int      @id @default(autoincrement())
+  title       String?
+  subtitle    String?
+  description String?  @db.Text
+  imageUrl    String   @map("image_url")
+  videoUrl    String?  @map("video_url")
+  page        String   @default("home") // home, introduction, projects, furniture, construction, news, contact
+  order       Int      @default(0)
+  isActive    Boolean  @default(true) @map("is_active")
+  // SEO Fields
+  imageAlt    String?  @map("image_alt")
+  videoTitle  String?  @map("video_title")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@index([page, order])
+  @@map("hero_slides")
+}
+
+// ============================================
+// INTERIOR & ARCHITECTURE
+// ============================================
+
+model InteriorStyle {
+  id          Int       @id @default(autoincrement())
+  name        String
+  slug        String    @unique
+  description String?   @db.Text
+  imageUrl    String    @map("image_url")
+  order       Int       @default(0)
+  isActive    Boolean   @default(true) @map("is_active")
+  // SEO Fields - Tự động từ nội dung
+  seoTitle       String?  @map("seo_title")       // Mặc định: name
+  seoDescription String?  @map("seo_description") @db.Text // Mặc định: description
+  imageAlt       String?  @map("image_alt")       // Mặc định: name
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  
+  projects    Project[]
+
+  @@index([slug])
+  @@index([order])
+  @@map("interior_styles")
+}
+
+model ArchitectureType {
+  id          Int       @id @default(autoincrement())
+  name        String
+  slug        String    @unique
+  description String?   @db.Text
+  imageUrl    String    @map("image_url")
+  order       Int       @default(0)
+  isActive    Boolean   @default(true) @map("is_active")
+  // SEO Fields - Tự động từ nội dung
+  seoTitle       String?  @map("seo_title")       // Mặc định: name
+  seoDescription String?  @map("seo_description") @db.Text // Mặc định: description
+  imageAlt       String?  @map("image_alt")       // Mặc định: name
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  
+  projects    Project[]
+
+  @@index([slug])
+  @@index([order])
+  @@map("architecture_types")
+}
+
+// ============================================
+// PROJECTS
+// ============================================
+
+model ProjectCategory {
+  id          Int       @id @default(autoincrement())
+  name        String
+  slug        String    @unique
+  description String?   @db.Text
+  icon        String?
+  order       Int       @default(0)
+  isActive    Boolean   @default(true) @map("is_active")
+  // SEO Fields - Tự động từ nội dung
+  seoTitle       String?  @map("seo_title")       // Mặc định: name
+  seoDescription String?  @map("seo_description") @db.Text // Mặc định: description
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  
+  projects    Project[]
+
+  @@index([slug])
+  @@index([order])
+  @@map("project_categories")
+}
+
+model Project {
+  id                  Int                @id @default(autoincrement())
+  title               String
+  slug                String             @unique
+  categoryId          Int?               @map("category_id")
+  interiorStyleId     Int?               @map("interior_style_id")
+  architectureTypeId  Int?               @map("architecture_type_id")
+  description         String             @db.Text
+  content             String?            @db.Text
+  investor            String
+  location            String
+  area                Float?
+  completedDate       DateTime           @map("completed_date")
+  thumbnailUrl        String             @map("thumbnail_url")
+  status              ProjectStatus      @default(DRAFT)
+  viewCount           Int                @default(0) @map("view_count")
+  isFeatured          Boolean            @default(false) @map("is_featured")
+  order               Int                @default(0)
+  // SEO Fields - Tự động từ nội dung, chỉ override khi cần
+  seoTitle            String?            @map("seo_title")       // Mặc định: title
+  seoDescription      String?            @map("seo_description") @db.Text // Mặc định: description
+  thumbnailAlt        String?            @map("thumbnail_alt")   // Mặc định: title + location
+  structuredData      Json?              @map("structured_data") // Schema.org Project/Service markup
+  createdAt           DateTime           @default(now()) @map("created_at")
+  updatedAt           DateTime           @updatedAt @map("updated_at")
+  publishedAt         DateTime?          @map("published_at")
+  
+  category            ProjectCategory?   @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  interiorStyle       InteriorStyle?     @relation(fields: [interiorStyleId], references: [id], onDelete: SetNull)
+  architectureType    ArchitectureType?  @relation(fields: [architectureTypeId], references: [id], onDelete: SetNull)
+  images              ProjectImage[]
+  sections            ProjectSection[]
+  news                News[]
+
+  @@index([slug])
+  @@index([categoryId])
+  @@index([status])
+  @@index([isFeatured])
+  @@index([publishedAt])
+  @@map("projects")
+}
+
+model ProjectSection {
+  id          Int      @id @default(autoincrement())
+  projectId   Int      @map("project_id")
+  title       String
+  description String   @db.Text
+  imageUrl    String   @map("image_url")
+  order       Int      @default(0)
+  // SEO Fields
+  imageAlt    String?  @map("image_alt")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+  @@index([order])
+  @@map("project_sections")
+}
+
+model ProjectImage {
+  id        Int      @id @default(autoincrement())
+  projectId Int      @map("project_id")
+  imageUrl  String   @map("image_url")
+  caption   String?
+  order     Int      @default(0)
+  isCover   Boolean  @default(false) @map("is_cover")
+  // SEO Fields
+  alt       String?  // Alt text for accessibility and SEO
+  title     String?  // Title attribute for images
+  createdAt DateTime @default(now()) @map("created_at")
+  
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+  @@index([order])
+  @@map("project_images")
+}
+
+enum ProjectStatus {
+  DRAFT
+  PUBLISHED
+  FEATURED
+}
+
+// ============================================
+// NEWS & BLOG
+// ============================================
+
+model NewsCategory {
+  id          Int      @id @default(autoincrement())
+  name        String
+  slug        String   @unique
+  description String?  @db.Text
+  order       Int      @default(0)
+  isActive    Boolean  @default(true) @map("is_active")
+  // SEO Fields - Tự động từ nội dung
+  seoTitle       String?  @map("seo_title")       // Mặc định: name
+  seoDescription String?  @map("seo_description") @db.Text // Mặc định: description
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  
+  news        News[]
+
+  @@index([slug])
+  @@index([order])
+  @@map("news_categories")
+}
+
+model News {
+  id             Int           @id @default(autoincrement())
+  title          String
+  slug           String        @unique
+  categoryId     Int?          @map("category_id")
+  projectId      Int?          @map("project_id")
+  excerpt        String        @db.Text
+  content        String        @db.Text
+  thumbnailUrl   String        @map("thumbnail_url")
+  author         String
+  status         NewsStatus    @default(DRAFT)
+  viewCount      Int           @default(0) @map("view_count")
+  isFeatured     Boolean       @default(false) @map("is_featured")
+  // SEO Fields - Tự động từ nội dung, chỉ override khi cần
+  seoTitle       String?       @map("seo_title")       // Mặc định: title
+  seoDescription String?       @map("seo_description") @db.Text // Mặc định: excerpt
+  thumbnailAlt   String?       @map("thumbnail_alt")   // Mặc định: title
+  structuredData Json?         @map("structured_data") // Schema.org Article/BlogPosting markup
+  readingTime    Int?          @map("reading_time")    // Minutes to read (tự động tính)
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+  publishedAt    DateTime?     @map("published_at")
+  
+  category       NewsCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  project        Project?      @relation(fields: [projectId], references: [id], onDelete: SetNull)
+
+  @@index([slug])
+  @@index([categoryId])
+  @@index([projectId])
+  @@index([status])
+  @@index([isFeatured])
+  @@index([publishedAt])
+  @@map("news")
+}
+
+enum NewsStatus {
+  DRAFT
+  PUBLISHED
+}
+
+// ============================================
+// MEDIA LIBRARY
+// ============================================
+
+model Media {
+  id               Int      @id @default(autoincrement())
+  filename         String
+  originalFilename String   @map("original_filename")
+  filePath         String   @map("file_path")
+  fileUrl          String   @map("file_url")
+  fileType         String   @map("file_type") // 'image', 'video', 'document'
+  mimeType         String   @map("mime_type")
+  size             Int      // bytes
+  width            Int?
+  height           Int?
+  altText          String?  @map("alt_text")
+  uploadedBy       Int?     @map("uploaded_by")
+  createdAt        DateTime @default(now()) @map("created_at")
+  
+  user             User?    @relation(fields: [uploadedBy], references: [id], onDelete: SetNull)
+
+  @@index([fileType])
+  @@index([uploadedBy])
+  @@map("media")
+}
+
+// ============================================
+// CONTACT SUBMISSIONS
+// ============================================
+
+model ContactSubmission {
+  id        Int                     @id @default(autoincrement())
+  name      String
+  phone     String
+  address   String                  @db.Text
+  message   String                  @db.Text
+  status    ContactSubmissionStatus @default(NEW)
+  notes     String?                 @db.Text
+  ipAddress String?                 @map("ip_address")
+  userAgent String?                 @map("user_agent") @db.Text
+  createdAt DateTime                @default(now()) @map("created_at")
+  updatedAt DateTime                @updatedAt @map("updated_at")
+
+  @@index([status])
+  @@index([createdAt])
+  @@map("contact_submissions")
+}
+
+enum ContactSubmissionStatus {
+  NEW
+  PROCESSING
+  COMPLETED
+  SPAM
+}
+
+// ============================================
+// USERS & AUTHENTICATION
+// ============================================
+
+model User {
+  id           Int       @id @default(autoincrement())
+  username     String    @unique
+  email        String    @unique
+  passwordHash String    @map("password_hash")
+  fullName     String    @map("full_name")
+  role         UserRole  @default(EDITOR)
+  isActive     Boolean   @default(true) @map("is_active")
+  lastLogin    DateTime? @map("last_login")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+  
+  media        Media[]
+
+  @@index([email])
+  @@index([role])
+  @@map("users")
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  ADMIN
+  EDITOR
+}

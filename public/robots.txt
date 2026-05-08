@@ -1,0 +1,9 @@
+# Nguyen Minh Khang - Công ty thiết kế xây dựng
+# https://nmkarch.com
+
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+
+Sitemap: https://nmkarch.com/sitemap.xml
