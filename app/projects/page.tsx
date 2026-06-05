@@ -1,9 +1,8 @@
 import ContactSection from "@/components/ContactSection";
 import NewsSection from "@/components/NewsSection";
-import HeroSection from "@/components/HeroSection";
 import FadeIn from "@/components/FadeIn";
 import ProjectsClient from "./ProjectsClient";
-import { getProjects, getProjectCategories, getHeroSlides, getCompanyInfo } from '@/lib/data-service';
+import { getProjects, getProjectCategories, getCompanyInfo } from '@/lib/data-service';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -19,19 +18,14 @@ export const metadata: Metadata = {
 export const revalidate = 1800;
 
 export default async function ProjectsPage() {
-  const [projects, categories, heroSlides, companyInfo] = await Promise.all([
+  const [projects, categories, companyInfo] = await Promise.all([
     getProjects(),
     getProjectCategories(),
-    getHeroSlides('projects'),
     getCompanyInfo()
   ]);
 
   return (
-    <main className="min-h-screen">
-      <FadeIn>
-        {heroSlides.length > 0 && <HeroSection slides={heroSlides} />}
-      </FadeIn>
-
+    <main className="min-h-screen bg-white">
       <ProjectsClient initialProjects={projects} categories={categories} />
 
       <section className="relative h-auto mb-12 w-full">

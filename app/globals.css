@@ -34,6 +34,12 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+.stroke-text {
+  color: transparent;
+  -webkit-text-stroke: 1px #0e2150;
+  text-stroke: 1px #0e2150;
+}
+
 /* Smooth transition toàn cục cho link */
 a { transition: color 0.2s ease, opacity 0.2s ease; }
 

@@ -1,6 +1,5 @@
 import ContactSection from "@/components/ContactSection";
 import NewsSection from "@/components/NewsSection";
-import HeroSection from "@/components/HeroSection";
 import FadeIn from "@/components/FadeIn";
 import Image from "next/image";
 import { getHeroSlides, getCompanyInfo } from '@/lib/data-service';
@@ -195,91 +194,115 @@ export default async function IntroductionPage() {
         },
     ];
 
-    return (
-        <main className="min-h-screen">
-            <FadeIn>
-                <HeroSection slides={heroSlides} />
-            </FadeIn>
+    const heroSlide = heroSlides[0] ?? null;
+    const heroImage = heroSlide?.image || '/images/page/quy-trinh-background.jpg';
+    const heroTitle = heroSlide?.title || 'Giới thiệu công ty thiết kế xây dựng';
+    const heroSubtitle = heroSlide?.subtitle || 'Giải pháp kiến trúc và thi công trọn gói'.toUpperCase();
+    const heroDescription = heroSlide?.description || 'Nguyễn Minh Khang mang đến giải pháp xây dựng thông minh, hiệu quả và bền vững cho nhà phố, biệt thự và dự án quy mô lớn.';
 
-            <FadeIn>
-                <section className="w-full pt-12 pb-6 md:py-16 relative">
-                    <div className="max-w-7xl 2xl:max-w-[90vw] mx-auto px-6 lg:px-4">
-                        <div className="text-center mb-6">
-                            <h2 className="w-full text-center md:text-left text-2xl font-bold uppercase text-[#1a2540]">Quy trình thiết kế xây dựng trọn gói</h2>
+    return (
+        <main className="min-h-screen bg-white text-[#1a2540]">
+            <section className="bg-white">
+                <div className="mx-auto max-w-7xl px-6 py-10 lg:px-8">
+                    <div className="max-w-4xl">
+                        <p className="text-sm uppercase tracking-[0.5em] text-[#00B0B9]">Giới thiệu</p>
+                        <h1 className="mt-6 text-[2.4rem] leading-[0.95] font-extrabold uppercase tracking-[-0.04em] text-[#0e2150] sm:text-[3.6rem] lg:text-[4.5rem]">
+                            <span className="block text-transparent stroke-text">BUILDING</span>
+                            <span className="block text-[#00B0B9]">FUTURES</span>
+                        </h1>
+                    </div>
+                </div>
+            </section>
+
+            <section className="relative">
+                <div className="h-[420px] sm:h-[520px] lg:h-[640px] w-full overflow-hidden">
+                    <Image
+                        src={heroImage}
+                        alt="Giới thiệu Nguyễn Minh Khang"
+                        fill
+                        className="object-cover"
+                        quality={80}
+                        sizes="100vw"
+                    />
+                </div>
+            </section>
+
+            <section className="bg-[#f8fbff] py-16">
+                <div className="max-w-7xl mx-auto px-6 lg:px-8">
+                    <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+                        <div className="space-y-6">
+                            <p className="text-sm uppercase tracking-[0.45em] text-[#00B0B9]">Giới thiệu</p>
+                            <h2 className="text-4xl font-bold uppercase text-[#1a2540] sm:text-5xl">
+                                Kiến tạo giá trị bền vững cho không gian sống và làm việc
+                            </h2>
+                            <p className="max-w-xl text-base leading-8 text-[#4b5563] sm:text-lg">
+                                {heroDescription}
+                            </p>
+                            <div className="mt-8 flex flex-wrap gap-4">
+                                <span className="rounded-full border border-[#0e2150] bg-white px-5 py-3 text-sm uppercase tracking-[0.2em] text-[#0e2150]">Uy tín</span>
+                                <span className="rounded-full border border-[#0e2150] bg-white px-5 py-3 text-sm uppercase tracking-[0.2em] text-[#0e2150]">Chất lượng</span>
+                                <span className="rounded-full border border-[#0e2150] bg-white px-5 py-3 text-sm uppercase tracking-[0.2em] text-[#0e2150]">Tiến độ</span>
+                            </div>
                         </div>
 
-                        <div className="relative w-full pb-12">
-                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                                {processes.map((process, index) => (
-                                    <div key={index} className="relative flex flex-col items-center text-center border border-[#1a2540] p-10">
-                                        <span className={`text-5xl md:text-6xl font-extrabold ${process.color}`}
-                                            style={{ WebkitTextStroke: "2px currentColor", textShadow: "4px 4px 0 rgba(0,0,0,0.15)" }}>{process.number}</span>
-                                        <h3 className={`mt-6 text-base md:text-lg font-extrabold uppercase leading-snug ${process.color}`}>{process.title}</h3>
-                                        <p className="text-base xl:text-lg italic text-gray-700 mt-1">{process.subtitle}</p>
-                                        <div className="h-0.5 w-40 bg-[#1a2540] rounded-full my-6"></div>
-                                        <div className="flex flex-col gap-4 text-center">
-                                            {process.items.map((item, idx) => (
-                                                <div key={idx} className="">
-                                                    <h4 className="font-bold text-lg xl:text-xl text-[#1a2540] mb-2 leading-relaxed italic">{item.content_title}</h4>
-                                                    <p className="space-y-2 pl-2 text-base xl:text-lg leading-relaxed">{item.content}</p>
-                                                </div>
-                                            ))}
+                        <div className="grid gap-5 sm:grid-cols-2">
+                            {coreValues.slice(0, 4).map((value) => (
+                                <div key={value.number} className="rounded-[2rem] border border-[#d7dde8] bg-white p-8 shadow-sm transition hover:shadow-md">
+                                    <div className="flex items-start gap-4">
+                                        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#eaf7f9] text-xl font-bold text-[#0e2150]">
+                                            {value.number}
                                         </div>
+                                        <div>
+                                            <p className="text-sm uppercase tracking-[0.25em] text-[#00B0B9]">{value.title}</p>
+                                            <p className="mt-2 text-sm font-semibold text-[#1a2540]">{value.subtitle}</p>
+                                        </div>
+                                    </div>
+                                    <p className="mt-5 text-sm leading-7 text-[#4b5563]">{value.description}</p>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section className="max-w-7xl mx-auto px-6 py-16 lg:px-8">
+                <div className="text-center">
+                    <p className="text-sm uppercase tracking-[0.35em] text-[#00B0B9]">Quy trình</p>
+                    <h2 className="mt-4 text-4xl font-bold uppercase text-[#1a2540] sm:text-5xl">
+                        Quy trình thiết kế và thi công chuyên nghiệp
+                    </h2>
+                </div>
+                <div className="mt-12 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+                    {processes.slice(0, 3).map((process) => (
+                        <div key={process.number} className="rounded-[2rem] border border-[#d7dde8] bg-white p-8 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+                            <div className="inline-flex h-16 w-16 items-center justify-center rounded-full border border-[#0e2150] text-xl font-bold text-[#0e2150]">
+                                {process.number}
+                            </div>
+                            <h3 className="mt-6 text-xl font-semibold uppercase text-[#1a2540]">{process.title}</h3>
+                            <p className="mt-2 text-sm italic text-[#55617b]">{process.subtitle}</p>
+                            <div className="mt-6 space-y-4">
+                                {process.items.map((item, index) => (
+                                    <div key={index}>
+                                        <p className="text-sm font-semibold text-[#0e2150]">{item.content_title}</p>
+                                        <p className="mt-1 text-sm leading-7 text-[#4b5563]">{item.content}</p>
                                     </div>
                                 ))}
                             </div>
                         </div>
-                    </div>
-                </section>
-            </FadeIn>
+                    ))}
+                </div>
+            </section>
 
-            <FadeIn delay={100}>
-                <section className="relative w-full pt-16 md:pt-16 bg-linear-to-b from-gray-800 to-gray-900">
-                    <div className="absolute inset-0">
-                        <div className="sticky top-0 h-screen w-full">
-                            <Image src="/images/page/quy-trinh-background.jpg" alt="Quy trình thiết kế và thi công xây dựng trọn gói" fill className="object-cover" sizes="100vw" />
-                            <div className="absolute inset-0 bg-[#1f2020]/75"></div>
-                        </div>
-                    </div>
+            <section className="bg-[#f8fbff] py-16">
+                <div className="max-w-7xl mx-auto px-6 lg:px-8">
+                    <ContactSection companyInfo={companyInfo} />
+                </div>
+            </section>
 
-                    <div className="relative z-10">
-                        <div className="max-w-7xl 2xl:max-w-[90vw] mx-auto px-6 lg:px-4 pb-10">
-                            <div className="text-left border-b border-white">
-                                <h2 className="text-xl md:text-2xl font-bold text-white mb-4 ">GIÁ TRỊ CỐT LÕI</h2>
-                            </div>
-                            <div>
-                                {coreValues.map((value, index) => {
-                                    const maxShift = 3;
-                                    const step = 4;
-                                    const shift = index <= maxShift ? index * step : (maxShift - (index - maxShift)) * step;
-                                    const mlMap: Record<number, string> = { 0: "md:ml-0", 4: "md:ml-16", 8: "md:ml-32", 12: "md:ml-48" };
-                                    const mlClass = mlMap[shift] ?? "md:ml-0";
-
-                                    return (
-                                        <div key={index} className={`border-b border-white flex gap-8 items-center transition-all duration-300 ${mlClass}`}>
-                                            <div className="w-1/3 hidden md:flex relative h-72">
-                                                <Image src={value.image} alt={value.title} fill className="object-cover" sizes="(max-width: 768px) 0vw, 33vw" />
-                                            </div>
-
-                                            <div className="flex-1 px-2 py-6 md:p-8">
-                                                <span className="text-xl font-bold text-white">{value.number}. {value.title}</span>
-                                                <p className="text-white italic text-lg my-2">"{value.subtitle}"</p>
-                                                <p className="text-white max-w-lg text-base leading-relaxed text-justify">{value.description}</p>
-                                            </div>
-                                        </div>
-                                    );
-                                })}
-                            </div>
-
-                        </div>
-
-                        <ContactSection companyInfo={companyInfo} />
-                    </div>
-                </section>
-            </FadeIn>
-
-            <section className="w-full bg-white pb-6 pt-12 md:py-12">
-                <NewsSection />
+            <section className="w-full bg-white py-16">
+                <div className="max-w-7xl mx-auto px-6 lg:px-8">
+                    <NewsSection />
+                </div>
             </section>
         </main>
     );

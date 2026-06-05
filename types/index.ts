@@ -233,6 +233,8 @@ export interface DetailProject {
   challenges: string[];
   solutions: string[];
   results: string[];
+  viewCount?: number;
+  isFeatured?: boolean;
   seoTitle?: string;
   seoDescription?: string;
   structuredData?: any;

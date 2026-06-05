@@ -1,6 +1,13 @@
 import type { Metadata } from "next";
+import { Barlow } from "next/font/google";
 import LayoutContent from "./LayoutContent";
 import "./globals.css";
+
+const barlow = Barlow({
+  subsets: ["vietnamese"],
+  weight: ["300", "400", "500", "600", "700", "800", "900"],
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://nmkarch.com"),
@@ -26,7 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       </head>
-      <body className="antialiased" suppressHydrationWarning>
+      <body className={`${barlow.className} antialiased`} suppressHydrationWarning>
         <LayoutContent>{children}</LayoutContent>
       </body>
     </html>
