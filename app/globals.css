@@ -1,64 +1,98 @@
-@import url('https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400&family=Barlow+Condensed:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400&family=Barlow+Condensed:wght@400;500;600;700;800;900&display=swap');
 @import "tailwindcss";
 
 @theme {
   --background: #ffffff;
   --primary: #00B0B9;
   --secondary: #1a2540;
-  --text-primary: #1a1a1a;
-  --text-secondary: #666666;
+  --navy-dark: #0f1829;
 }
 
 * { box-sizing: border-box; }
 
 html {
   scroll-behavior: smooth;
-  scrollbar-width: none;
+  /* Scrollbar mỏng thay vì ẩn — UX tốt hơn */
+  scrollbar-width: thin;
+  scrollbar-color: #00B0B9 transparent;
 }
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #00B0B9; border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: #1a2540; }
+
+/* Text selection màu brand */
+::selection { background: #00B0B9; color: white; }
 
 body {
   font-size: 16px;
-  background: var(--background);
-  color: var(--text-primary);
+  background: #ffffff;
+  color: #1a1a1a;
   font-family: "Barlow", sans-serif;
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* Rich Text */
-.prose { max-width: 100%; }
-.prose h1,.prose h2,.prose h3,.prose h4,.prose h5,.prose h6 {
-  font-weight: 700; margin-top: 1.5em; margin-bottom: 0.5em; line-height: 1.3;
+/* Smooth transition toàn cục cho link */
+a { transition: color 0.2s ease, opacity 0.2s ease; }
+
+/* Display heading — dùng Barlow Condensed cho các H1/H2 lớn */
+.heading-display {
+  font-family: "Barlow Condensed", sans-serif;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
 }
+
+/* ══ PROSE / RICH TEXT ══════════════════════════════════ */
+.prose { max-width: 100%; }
+.prose h1,.prose h2,.prose h3,.prose h4 { font-weight: 700; margin-top: 1.5em; margin-bottom: 0.5em; line-height: 1.3; }
 .prose h1{font-size:2.25em}.prose h2{font-size:1.875em}.prose h3{font-size:1.5em}.prose h4{font-size:1.25em}
 .prose p{margin-bottom:1em;line-height:1.75}
 .prose strong{font-weight:700}.prose em{font-style:italic}
 .prose ul,.prose ol{margin-top:1em;margin-bottom:1em;padding-left:1.5em}
 .prose ul{list-style-type:disc}.prose ol{list-style-type:decimal}
 .prose li{margin-top:.5em;margin-bottom:.5em}
-.prose a{color:#00B0B9;text-decoration:underline}
-.prose a:hover{color:#1a2540}
-.prose img{max-width:100%;height:auto;margin:1.5em 0;border-radius:.5rem}
-.prose blockquote{border-left:4px solid #00B0B9;padding-left:1em;margin:1.5em 0;font-style:italic;color:#666}
+.prose a{color:#00B0B9;text-decoration:underline}.prose a:hover{color:#1a2540}
+.prose img{max-width:100%;height:auto;margin:1.5em 0}
+.prose blockquote{border-left:3px solid #00B0B9;padding-left:1.2em;margin:1.5em 0;font-style:italic;color:#666}
 .prose code{background:#f3f4f6;padding:.2em .4em;border-radius:.25rem;font-size:.875em;font-family:monospace}
-.prose pre{background:#1a2540;color:#f9fafb;padding:1em;border-radius:.5rem;overflow-x:auto;margin:1.5em 0}
+.prose pre{background:#1a2540;color:#f9fafb;padding:1em;border-radius:.25rem;overflow-x:auto;margin:1.5em 0}
 .prose pre code{background:transparent;padding:0;color:inherit}
 .prose table{width:100%;border-collapse:collapse;margin:1.5em 0}
 .prose th,.prose td{border:1px solid #e5e7eb;padding:.75em;text-align:left}
 .prose th{background:#f3f4f6;font-weight:700}
 .prose hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
 
-/* Fade */
-.fade-in{opacity:0;transition:opacity .8s ease-out,transform .8s ease-out;will-change:opacity,transform;transform-origin:center}
-.fade-in-up{transform:translateY(20px)}.fade-in-down{transform:translateY(-20px)}
-.fade-in-left{transform:translateX(-20px)}.fade-in-right{transform:translateX(20px)}
-.fade-in-none{transform:none}
-.fade-in-visible{opacity:1!important;transform:translate(0,0)!important}
+/* ══ FADE-IN SCROLL REVEAL ══════════════════════════════ */
+.fade-in {
+  opacity: 0;
+  transition: opacity 0.85s ease-out, transform 0.85s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: opacity, transform;
+}
+.fade-in-up    { transform: translateY(28px); }
+.fade-in-down  { transform: translateY(-28px); }
+.fade-in-left  { transform: translateX(-28px); }
+.fade-in-right { transform: translateX(28px); }
+.fade-in-none  { transform: none; }
+.fade-in-visible { opacity: 1 !important; transform: translate(0, 0) !important; }
 
-/* News detail */
-.news-detail h2{margin-top:.5em;color:#00B0B9;font-size:1.3em;text-align:left}
-.news-detail h3{margin-top:.5em;color:#00B0B9;font-size:1.2em;text-align:left}
-.news-detail h4{margin-top:.5em;color:#00B0B9;font-size:1.1em;text-align:left}
+/* ══ NEWS DETAIL ════════════════════════════════════════ */
+.news-detail h2,.news-detail h3,.news-detail h4 { margin-top: .5em; color: #00B0B9; text-align: left; }
+.news-detail h2{font-size:1.3em}.news-detail h3{font-size:1.2em}.news-detail h4{font-size:1.1em}
 
-/* Slide animation */
-@keyframes slide-in{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
-.animate-slide-in{animation:slide-in .3s ease-out}
+/* ══ KEYFRAMES ══════════════════════════════════════════ */
+@keyframes slide-in { from{transform:translateX(100%);opacity:0} to{transform:translateX(0);opacity:1} }
+.animate-slide-in { animation: slide-in .3s ease-out; }
+
+/* Dùng trong DropdownCard */
+@keyframes scaleUpDown { 0%,100%{transform:scale(1)} 50%{transform:scale(1.2)} }
+
+/* Shimmer loading */
+@keyframes shimmer { 0%{background-position:-200% 0} 100%{background-position:200% 0} }
+.shimmer {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e8e8e8 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}

@@ -1,16 +1,34 @@
 'use client';
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import DropdownCard from "@/components/DropdownCard";
 import ContactSection from "@/components/ContactSection";
-import NewsSection from "@/components/NewsSection";
 import ConstructionFurnitureSection from "@/components/ConstructionFurnitureSection";
 import FadeIn from "@/components/FadeIn";
-import type { HeroSlide, InteriorStyle, ArchitectureType, CompanyInfo } from "@/types";
-import { FaChevronLeft, FaChevronRight, FaArrowRight } from "react-icons/fa";
+import type { HeroSlide, InteriorStyle, ArchitectureType, CompanyInfo, News } from "@/types";
+import { getNews } from "@/lib/client-data-service";
 
+// ─── Icons inline để tránh import thêm package ───────────────────
+const IconChevronLeft = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <polyline points="15 18 9 12 15 6" />
+  </svg>
+);
+const IconChevronRight = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <polyline points="9 18 15 12 9 6" />
+  </svg>
+);
+const IconArrow = ({ size = 14 }: { size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+    <line x1="5" y1="12" x2="19" y2="12" />
+    <polyline points="12 5 19 12 12 19" />
+  </svg>
+);
+
+// ─── Props ────────────────────────────────────────────────────────
 interface HomeProps {
   heroSlides: HeroSlide[];
   interiorStyles: InteriorStyle[];
@@ -18,340 +36,693 @@ interface HomeProps {
   companyInfo: CompanyInfo;
 }
 
-// Ticker news chạy ngang
-function NewsTicker({ news }: { news: { title: string; href: string }[] }) {
+// ─────────────────────────────────────────────────────────────────
+// SECTION 1 — HERO với ticker ngang phía dưới (giống Coteccons)
+// Coteccons: fullscreen slide, chữ lớn góc dưới trái, ticker chạy ngang
+// ─────────────────────────────────────────────────────────────────
+function HeroSection({ slides }: { slides: HeroSlide[] }) {
   const [current, setCurrent] = useState(0);
+  const [prev, setPrev] = useState<number | null>(null);
+  const [animating, setAnimating] = useState(false);
+  const [tickerIdx, setTickerIdx] = useState(0);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
+  const goTo = useCallback((next: number) => {
+    if (animating || next === current) return;
+    setPrev(current);
+    setAnimating(true);
+    setCurrent(next);
+    setTimeout(() => { setPrev(null); setAnimating(false); }, 900);
+  }, [animating, current]);
+
+  const goPrev = () => goTo((current - 1 + slides.length) % slides.length);
+  const goNext = useCallback(() => goTo((current + 1) % slides.length), [current, slides.length, goTo]);
+
+  // Auto-play 7 giây
   useEffect(() => {
-    if (news.length === 0) return;
-    const t = setInterval(() => setCurrent(p => (p + 1) % news.length), 4500);
-    return () => clearInterval(t);
-  }, [news.length]);
+    if (slides.length < 2) return;
+    timerRef.current = setInterval(goNext, 7000);
+    return () => { if (timerRef.current) clearInterval(timerRef.current); };
+  }, [goNext, slides.length]);
 
-  if (news.length === 0) return null;
+  // Ticker tự chạy
+  useEffect(() => {
+    if (slides.length === 0) return;
+    const t = setInterval(() => setTickerIdx(p => (p + 1) % slides.length), 4000);
+    return () => clearInterval(t);
+  }, [slides.length]);
+
+  if (!slides.length) return null;
 
   return (
-    <div className="absolute bottom-0 left-0 right-0 z-30 flex items-stretch" style={{ height: "56px" }}>
-      {/* Label TIN MỚI NHẤT */}
-      <div className="flex items-center gap-0 shrink-0">
+    // Hero: 100vh, không có pt vì header là fixed
+    <section className="relative w-full overflow-hidden bg-[#0f1829]" style={{ height: "100vh" }}>
+
+      {/* ── Slides ── */}
+      {slides.map((slide, i) => {
+        const isActive = i === current;
+        const isLeaving = i === prev;
+        return (
+          <div
+            key={slide.id}
+            className="absolute inset-0 transition-opacity"
+            style={{
+              opacity: isActive ? 1 : isLeaving ? 0 : 0,
+              transitionDuration: isLeaving ? "900ms" : isActive ? "900ms" : "0ms",
+              zIndex: isActive ? 10 : isLeaving ? 9 : 0,
+            }}
+          >
+            {slide.video ? (
+              <video src={slide.video} className="absolute inset-0 w-full h-full object-cover" autoPlay loop muted playsInline />
+            ) : (
+              <Image
+                src={slide.image || "/images/page/image-not-found.jpg"}
+                alt={slide.title || ""}
+                fill className="object-cover"
+                priority={i === 0}
+                sizes="100vw"
+                quality={i === 0 ? 90 : 70}
+              />
+            )}
+            {/* Gradient dưới — để ticker + text đọc được */}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+            {/* Gradient trên nhẹ — để logo header đọc được */}
+            <div className="absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-black/50 to-transparent" />
+          </div>
+        );
+      })}
+
+      {/* ── Text góc dưới trái — đúng style Coteccons ── */}
+      {/* Coteccons đặt title/subtitle ở góc dưới trái, chữ rất to */}
+      <div className="absolute bottom-[64px] left-0 right-0 z-20 px-8 md:px-14 pb-8">
         <div
-          className="flex items-center px-5 h-full text-white text-xs font-black tracking-[0.18em] uppercase"
-          style={{ background: "#00B0B9", minWidth: "160px" }}
+          key={current}
+          style={{ animation: "heroTextIn 0.8s cubic-bezier(0.4,0,0.2,1) both" }}
         >
-          Tin mới nhất
-        </div>
-        {/* prev/next arrows teal */}
-        <div className="flex flex-col h-full" style={{ background: "#009aa3" }}>
-          <button
-            onClick={() => setCurrent(p => (p - 1 + news.length) % news.length)}
-            className="flex-1 flex items-center justify-center px-3 text-white hover:bg-white/10 transition-colors cursor-pointer border-b border-white/20"
-            aria-label="Tin trước"
-          >
-            <FaChevronLeft size={10} />
-          </button>
-          <button
-            onClick={() => setCurrent(p => (p + 1) % news.length)}
-            className="flex-1 flex items-center justify-center px-3 text-white hover:bg-white/10 transition-colors cursor-pointer"
-            aria-label="Tin tiếp"
-          >
-            <FaChevronRight size={10} />
-          </button>
+          {/* Số thứ tự slide kiểu Coteccons — 01 / 04 */}
+          <div className="flex items-center gap-3 mb-4">
+            <span className="text-[#00B0B9] text-xs font-black tracking-[0.4em] uppercase tabular-nums">
+              {String(current + 1).padStart(2, "0")} — {String(slides.length).padStart(2, "0")}
+            </span>
+            <div className="flex-1 h-px bg-white/20 max-w-[60px]" />
+          </div>
+
+          {/* Tiêu đề lớn — Coteccons chữ rất to, nhiều dòng */}
+          {slides[current]?.title && (
+            <h1 className="text-4xl sm:text-5xl md:text-6xl xl:text-7xl font-black text-white
+              leading-[1.05] mb-4 max-w-4xl uppercase tracking-tight drop-shadow-2xl">
+              {slides[current].title}
+            </h1>
+          )}
+
+          {/* Subtitle */}
+          {slides[current]?.subtitle && (
+            <p className="text-white/60 text-base md:text-lg max-w-xl leading-relaxed mb-6">
+              {slides[current].subtitle}
+            </p>
+          )}
+
+          {/* CTA button — viền trắng, hover fill trắng */}
+          <Link href="/projects"
+            className="inline-flex items-center gap-3 px-7 py-3 border border-white/60
+              text-white text-xs font-black uppercase tracking-[0.2em]
+              hover:bg-white hover:text-[#1a2540] hover:border-white
+              transition-all duration-300 group">
+            Xem dự án
+            <span className="group-hover:translate-x-1 transition-transform duration-200">
+              <IconArrow size={12} />
+            </span>
+          </Link>
         </div>
       </div>
 
-      {/* Nội dung tin */}
-      <div
-        className="flex-1 flex items-center px-6 overflow-hidden"
-        style={{ background: "#1a2540" }}
-      >
-        <Link
-          href={news[current].href}
-          className="text-white text-sm font-medium tracking-wide truncate hover:text-[#00B0B9] transition-colors duration-300 uppercase"
-        >
-          {news[current].title}
+      {/* ── Điều hướng: nút trái/phải kiểu Coteccons ── */}
+      {/* Coteccons: nút vuông nhỏ, viền trắng mờ, góc phải giữa */}
+      <div className="absolute right-6 md:right-10 top-1/2 -translate-y-1/2 z-20 flex flex-col gap-2">
+        <button onClick={goPrev}
+          className="w-11 h-11 flex items-center justify-center border border-white/30
+            text-white/70 hover:text-white hover:border-white hover:bg-white/10
+            transition-all duration-200 cursor-pointer backdrop-blur-sm"
+          aria-label="Slide trước">
+          <IconChevronLeft />
+        </button>
+        <button onClick={goNext}
+          className="w-11 h-11 flex items-center justify-center border border-white/30
+            text-white/70 hover:text-white hover:border-white hover:bg-white/10
+            transition-all duration-200 cursor-pointer backdrop-blur-sm"
+          aria-label="Slide tiếp">
+          <IconChevronRight />
+        </button>
+      </div>
+
+      {/* ── Dots dọc — Coteccons đặt dots bên phải theo chiều dọc ── */}
+      <div className="absolute left-8 md:left-14 bottom-[80px] z-20 flex items-center gap-2">
+        {slides.map((_, i) => (
+          <button key={i} onClick={() => goTo(i)}
+            className={`transition-all duration-400 cursor-pointer
+              ${i === current ? "w-8 h-[2px] bg-[#00B0B9]" : "w-4 h-[2px] bg-white/30 hover:bg-white/60"}`}
+            aria-label={`Slide ${i + 1}`}
+          />
+        ))}
+      </div>
+
+      {/* ── TICKER ngang phía dưới — đúng kiểu Coteccons ── */}
+      {/* Coteccons: dải navy full width, số thứ tự + tiêu đề cuộn */}
+      <div className="absolute bottom-0 inset-x-0 z-30 flex" style={{ height: "64px", background: "#111c30" }}>
+
+        {/* Số thứ tự highlight */}
+        <div className="flex items-center shrink-0 px-5 border-r border-white/10"
+          style={{ minWidth: "56px", background: "#00B0B9" }}>
+          <span className="text-white text-base font-black tabular-nums">
+            {String(tickerIdx + 1).padStart(2, "0")}
+          </span>
+        </div>
+
+        {/* Nội dung tiêu đề cuộn */}
+        <div className="flex-1 flex items-center px-5 overflow-hidden">
+          <div key={tickerIdx} style={{ animation: "tickerSlideIn 0.5s ease-out both" }}>
+            <Link href="/news"
+              className="text-white/80 text-sm font-medium uppercase tracking-wide
+                hover:text-[#00B0B9] transition-colors duration-200 line-clamp-1">
+              {slides[tickerIdx]?.title || `Dự án nổi bật ${tickerIdx + 1}`}
+            </Link>
+          </div>
+        </div>
+
+        {/* Nút prev/next ticker */}
+        <div className="flex shrink-0 border-l border-white/10">
+          <button onClick={() => setTickerIdx(p => (p - 1 + slides.length) % slides.length)}
+            className="w-12 h-full flex items-center justify-center text-white/40
+              hover:text-white hover:bg-white/5 transition-all duration-200 cursor-pointer
+              border-r border-white/10">
+            <span style={{ fontSize: 10 }}>▲</span>
+          </button>
+          <button onClick={() => setTickerIdx(p => (p + 1) % slides.length)}
+            className="w-12 h-full flex items-center justify-center text-white/40
+              hover:text-white hover:bg-white/5 transition-all duration-200 cursor-pointer">
+            <span style={{ fontSize: 10 }}>▼</span>
+          </button>
+        </div>
+
+        {/* Link xem tất cả */}
+        <Link href="/news"
+          className="flex items-center gap-2 shrink-0 px-6 text-white/40 text-xs font-bold
+            uppercase tracking-wider border-l border-white/10
+            hover:text-[#00B0B9] hover:bg-white/3 transition-all duration-200">
+          <IconArrow size={12} />
         </Link>
       </div>
 
-      {/* Mũi tên phải */}
-      <Link
-        href="/news"
-        className="flex items-center px-5 text-white hover:text-[#00B0B9] transition-colors shrink-0"
-        style={{ background: "#1a2540", borderLeft: "1px solid rgba(255,255,255,0.1)" }}
-        aria-label="Xem tất cả tin"
-      >
-        <FaArrowRight size={14} />
-      </Link>
-    </div>
+      {/* ── Keyframes animation inline ── */}
+      <style>{`
+        @keyframes heroTextIn {
+          from { opacity: 0; transform: translateY(24px); }
+          to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes tickerSlideIn {
+          from { opacity: 0; transform: translateY(8px); }
+          to   { opacity: 1; transform: translateY(0); }
+        }
+      `}</style>
+    </section>
   );
 }
 
-export default function HomeClient({ heroSlides, interiorStyles, architectureTypes, companyInfo }: HomeProps) {
-  const [currentSlide, setCurrentSlide] = useState(0);
-  const [isTransitioning, setIsTransitioning] = useState(false);
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
-  const slides = heroSlides;
+// ─────────────────────────────────────────────────────────────────
+// SECTION 2 — VỀ CHÚNG TÔI (giống Coteccons)
+// Coteccons: text trái + ảnh CEO phải, số liệu stats dạng grid lớn
+// ─────────────────────────────────────────────────────────────────
+function AboutSection({ companyInfo }: { companyInfo: CompanyInfo }) {
+  const stats = [
+    { value: companyInfo.stats?.totalProjects ?? "100+", label: "Dự án" },
+    { value: companyInfo.stats?.totalEngineers ?? "1400+", label: "Kỹ sư" },
+    { value: companyInfo.stats?.totalEmployees ?? "200+", label: "Nhân sự cấp quản lý" },
+    { value: "2014", label: "Thành lập năm" },
+  ];
 
-  // Tạo danh sách tin cho ticker từ companyInfo hoặc placeholder
-  const tickerNews = slides.map((s, i) => ({
-    title: s.title || `Dự án nổi bật ${i + 1}`,
-    href: "/news",
-  }));
+  return (
+    <section className="bg-white overflow-hidden">
+      {/* Grid 2 cột: text/stats trái + ảnh phải */}
+      <div className="grid grid-cols-1 xl:grid-cols-2 min-h-[600px]">
 
-  const changeSlide = (next: number) => {
-    if (isTransitioning) return;
-    setIsTransitioning(true);
-    setCurrentSlide(next);
-    setTimeout(() => setIsTransitioning(false), 700);
-  };
+        {/* Cột trái: tiêu đề + mô tả + link + stats */}
+        <div className="flex flex-col justify-center px-8 md:px-14 xl:px-20 py-20 xl:py-24">
+          <FadeIn direction="left">
+            {/* Label nhỏ */}
+            <p className="text-xs text-[#00B0B9] font-black uppercase tracking-[0.35em] mb-6">
+              Về chúng tôi
+            </p>
 
-  const prev = () => changeSlide((currentSlide - 1 + slides.length) % slides.length);
-  const next = () => changeSlide((currentSlide + 1) % slides.length);
+            {/* Tiêu đề h2 — Coteccons dùng serif/condensed bold rất lớn */}
+            <h2 className="text-3xl md:text-4xl xl:text-5xl font-black text-[#1a2540]
+              leading-tight mb-6 uppercase">
+              {companyInfo.name}
+            </h2>
+
+            {/* Đường kẻ */}
+            <div className="w-14 h-[3px] bg-[#00B0B9] mb-8" />
+
+            {/* Mô tả — Coteccons dùng 2 đoạn ngắn, chữ lớn */}
+            <div className="text-gray-600 text-base md:text-lg leading-[1.85] space-y-4 mb-8 max-w-lg"
+              dangerouslySetInnerHTML={{ __html: companyInfo.description || "" }} />
+
+            {/* Link "Xem thêm" kiểu Coteccons */}
+            <Link href="/introduction"
+              className="inline-flex items-center gap-3 text-sm font-black uppercase tracking-[0.2em]
+                text-[#1a2540] hover:text-[#00B0B9] transition-colors duration-200 group">
+              Xem thêm
+              <span className="inline-flex items-center justify-center w-9 h-9
+                border border-[#1a2540] group-hover:border-[#00B0B9]
+                group-hover:bg-[#00B0B9] group-hover:text-white
+                transition-all duration-200">
+                <IconArrow />
+              </span>
+            </Link>
+          </FadeIn>
+        </div>
+
+        {/* Cột phải: ảnh công ty */}
+        <FadeIn direction="right">
+          <div className="relative w-full h-[400px] xl:h-full min-h-[500px]">
+            <Image
+              src={companyInfo.thumbnail?.url || "/images/page/section-2-tamnhin.jpg"}
+              alt={companyInfo.thumbnail?.alt || companyInfo.name}
+              fill
+              className="object-cover"
+              sizes="(max-width: 1280px) 100vw, 50vw"
+              quality={80}
+            />
+            {/* Overlay nhẹ */}
+            <div className="absolute inset-0 bg-[#1a2540]/10" />
+
+            {/* Badge số liệu nằm đè lên ảnh — đúng style Coteccons */}
+            <div className="absolute bottom-0 left-0 right-0 grid grid-cols-2 bg-[#1a2540]/90 backdrop-blur-sm">
+              {stats.map((stat, i) => (
+                <div key={i}
+                  className={`px-8 py-6 ${i < 2 ? "border-b border-white/10" : ""} ${i % 2 === 0 ? "border-r border-white/10" : ""}`}>
+                  <p className="text-2xl md:text-3xl font-black text-white tabular-nums">{stat.value}</p>
+                  <p className="text-white/50 text-xs uppercase tracking-wider mt-1">{stat.label}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </FadeIn>
+      </div>
+    </section>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────
+// SECTION 3 — ĐỊNH HƯỚNG PHÁT TRIỂN / DỊCH VỤ (giống Coteccons)
+// Coteccons: list tabs /01 /02 /03 /04 trái, ảnh lớn phải
+// ─────────────────────────────────────────────────────────────────
+function ServicesSection({ interiorStyles, architectureTypes }: {
+  interiorStyles: InteriorStyle[];
+  architectureTypes: ArchitectureType[];
+}) {
+  const [activeTab, setActiveTab] = useState(0);
+
+  // Gộp dịch vụ: nội thất + kiến trúc
+  const services = [
+    ...interiorStyles.slice(0, 3).map((s, i) => ({
+      index: i + 1,
+      title: s.name,
+      slug: `/furniture/${s.slug}`,
+      description: s.description || "Dịch vụ thiết kế nội thất chuyên nghiệp, tối giản và sáng tạo.",
+      image: s.image || "/images/page/overlay-noithat.jpg",
+      category: "Nội thất",
+    })),
+    ...architectureTypes.slice(0, 2).map((t, i) => ({
+      index: interiorStyles.slice(0, 3).length + i + 1,
+      title: t.name,
+      slug: `/construction/${t.slug}`,
+      description: t.description || "Giải pháp thiết kế kiến trúc hiện đại, bền vững và sáng tạo.",
+      image: t.image || "/images/page/overlay-kientruc.jpg",
+      category: "Kiến trúc",
+    })),
+  ];
+
+  // Fallback nếu chưa có data
+  const fallback = [
+    { index: 1, title: "Nội thất hiện đại", slug: "/furniture", description: "Thiết kế nội thất hiện đại, tối giản và chú trọng công năng sử dụng.", image: "/images/page/overlay-noithat.jpg", category: "Nội thất" },
+    { index: 2, title: "Phong cách Indochine", slug: "/furniture", description: "Không gian nội thất mang hơi thở Đông Dương, sang trọng và đậm chất văn hoá.", image: "/images/page/section-2-tamnhin.jpg", category: "Nội thất" },
+    { index: 3, title: "Kiến trúc nhà phố", slug: "/construction", description: "Giải pháp kiến trúc tối ưu cho nhà phố, tận dụng tối đa không gian sử dụng.", image: "/images/page/overlay-kientruc.jpg", category: "Kiến trúc" },
+    { index: 4, title: "Biệt thự & Villa", slug: "/construction", description: "Thiết kế biệt thự đẳng cấp, thể hiện phong cách và giá trị của gia chủ.", image: "/images/page/duan-overlay.jpg", category: "Kiến trúc" },
+  ];
+
+  const items = services.length > 0 ? services : fallback;
+  const active = items[activeTab];
+
+  return (
+    <section className="bg-[#1a2540] relative overflow-hidden">
+      {/* Ảnh nền overlay */}
+      <div className="absolute inset-0">
+        <Image src="/images/page/section-4-5-overlay-image.jpg" alt="" fill
+          className="object-cover opacity-10" quality={50} sizes="100vw" />
+      </div>
+
+      <div className="relative z-10 max-w-7xl mx-auto px-8 md:px-14 py-20 md:py-28">
+        {/* Header section */}
+        <div className="mb-14 flex items-start justify-between flex-wrap gap-6">
+          <div>
+            <p className="text-xs text-[#00B0B9] font-black uppercase tracking-[0.35em] mb-4">Dịch vụ</p>
+            <h2 className="text-3xl md:text-4xl xl:text-5xl font-black text-white uppercase leading-tight">
+              Định hướng<br />phát triển
+            </h2>
+          </div>
+          <Link href="/furniture"
+            className="self-end inline-flex items-center gap-3 text-sm font-black uppercase
+              tracking-[0.2em] text-white/60 hover:text-white transition-colors duration-200 group">
+            Xem thêm
+            <span className="inline-flex items-center justify-center w-9 h-9
+              border border-white/30 group-hover:border-white
+              group-hover:bg-white group-hover:text-[#1a2540]
+              transition-all duration-200">
+              <IconArrow />
+            </span>
+          </Link>
+        </div>
+
+        {/* Layout: tabs trái + ảnh phải — đúng cấu trúc Coteccons */}
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.4fr] gap-10 xl:gap-16">
+
+          {/* Cột trái: danh sách tab /01 /02 /03 */}
+          <div className="space-y-0">
+            {items.map((item, i) => (
+              <button
+                key={i}
+                onClick={() => setActiveTab(i)}
+                className={`w-full flex items-start gap-6 py-6 border-b text-left cursor-pointer
+                  transition-all duration-300 group
+                  ${i === activeTab
+                    ? "border-[#00B0B9]/50"
+                    : "border-white/10 hover:border-white/30"}`}
+              >
+                {/* Số thứ tự */}
+                <span className={`text-xs font-black tracking-[0.2em] shrink-0 pt-1 tabular-nums
+                  ${i === activeTab ? "text-[#00B0B9]" : "text-white/30 group-hover:text-white/50"}`}>
+                  /{String(item.index).padStart(2, "0")}
+                </span>
+
+                <div className="flex-1">
+                  {/* Badge category */}
+                  <span className={`text-[10px] font-bold uppercase tracking-widest mb-2 block
+                    ${i === activeTab ? "text-[#00B0B9]" : "text-white/30"}`}>
+                    {item.category}
+                  </span>
+
+                  {/* Tiêu đề */}
+                  <h3 className={`text-lg md:text-xl font-black uppercase transition-colors duration-200
+                    ${i === activeTab ? "text-white" : "text-white/50 group-hover:text-white/80"}`}>
+                    {item.title}
+                  </h3>
+
+                  {/* Mô tả ngắn — chỉ hiện khi active */}
+                  <div className={`overflow-hidden transition-all duration-500
+                    ${i === activeTab ? "max-h-24 opacity-100 mt-3" : "max-h-0 opacity-0"}`}>
+                    <p className="text-white/50 text-sm leading-relaxed line-clamp-2">
+                      {item.description}
+                    </p>
+                    <Link href={item.slug}
+                      className="inline-flex items-center gap-2 mt-3 text-[#00B0B9] text-xs
+                        font-black uppercase tracking-wider hover:text-white transition-colors duration-200">
+                      Xem chi tiết <IconArrow size={10} />
+                    </Link>
+                  </div>
+                </div>
+              </button>
+            ))}
+          </div>
+
+          {/* Cột phải: ảnh lớn */}
+          <div className="relative aspect-[4/3] lg:aspect-auto lg:min-h-[480px] overflow-hidden">
+            {items.map((item, i) => (
+              <div key={i}
+                className={`absolute inset-0 transition-opacity duration-700
+                  ${i === activeTab ? "opacity-100" : "opacity-0"}`}>
+                <Image
+                  src={item.image}
+                  alt={item.title}
+                  fill
+                  className="object-cover"
+                  sizes="(max-width: 1024px) 100vw, 55vw"
+                  quality={75}
+                  loading={i === 0 ? "eager" : "lazy"}
+                />
+                {/* Gradient overlay */}
+                <div className="absolute inset-0 bg-gradient-to-t from-[#1a2540]/60 to-transparent" />
+                {/* Label trên ảnh */}
+                <div className="absolute bottom-6 left-6">
+                  <p className="text-[#00B0B9] text-xs font-black uppercase tracking-widest mb-1">
+                    {item.category}
+                  </p>
+                  <h3 className="text-white text-xl md:text-2xl font-black uppercase">
+                    {item.title}
+                  </h3>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────
+// SECTION 4 — DỰ ÁN NỔI BẬT (giống Coteccons project grid)
+// Coteccons: header + grid ảnh dự án, numbered list bên cạnh
+// ─────────────────────────────────────────────────────────────────
+function ProjectsSection() {
+  return (
+    <section className="bg-[#f5f5f0] py-20 md:py-28">
+      <div className="max-w-7xl mx-auto px-8 md:px-14">
+        {/* Header */}
+        <FadeIn>
+          <div className="flex items-end justify-between mb-12 flex-wrap gap-4">
+            <div>
+              <p className="text-xs text-[#00B0B9] font-black uppercase tracking-[0.35em] mb-4">Portfolio</p>
+              <h2 className="text-3xl md:text-4xl xl:text-5xl font-black text-[#1a2540] uppercase leading-tight">
+                Dự án<br />nổi bật
+              </h2>
+            </div>
+            <Link href="/projects"
+              className="inline-flex items-center gap-3 text-sm font-black uppercase
+                tracking-[0.2em] text-[#1a2540] hover:text-[#00B0B9]
+                transition-colors duration-200 group self-end">
+              Xem tất cả
+              <span className="inline-flex items-center justify-center w-9 h-9
+                border border-[#1a2540] group-hover:border-[#00B0B9]
+                group-hover:bg-[#00B0B9] group-hover:text-white
+                transition-all duration-200">
+                <IconArrow />
+              </span>
+            </Link>
+          </div>
+        </FadeIn>
+        <ConstructionFurnitureSection />
+      </div>
+    </section>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────
+// SECTION 5 — TIN TỨC (giống Coteccons news list)
+// Coteccons: "Tin mới nhất" + danh sách numbered, 2 cột lớn/nhỏ
+// ─────────────────────────────────────────────────────────────────
+function NewsListSection() {
+  const [news, setNews] = useState<News[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (slides.length === 0) return;
-    timerRef.current = setInterval(() => {
-      setCurrentSlide(p => (p + 1) % slides.length);
-    }, 6000);
-    return () => { if (timerRef.current) clearInterval(timerRef.current); };
-  }, [slides.length]);
+    getNews(10).then(d => { setNews(d); setLoading(false); }).catch(() => setLoading(false));
+  }, []);
 
-  if (!slides || slides.length === 0) {
+  const formatDate = (d: string | Date) => {
+    const dt = new Date(d);
+    return `${dt.getDate().toString().padStart(2, "0")}/${(dt.getMonth() + 1).toString().padStart(2, "0")}/${dt.getFullYear()}`;
+  };
+
+  return (
+    <section className="bg-white py-20 md:py-28">
+      <div className="max-w-7xl mx-auto px-8 md:px-14">
+
+        {/* Header — giống Coteccons "Tin mới nhất" + xem thêm */}
+        <FadeIn>
+          <div className="flex items-end justify-between mb-12 border-b border-gray-100 pb-8 flex-wrap gap-4">
+            <div>
+              <p className="text-xs text-[#00B0B9] font-black uppercase tracking-[0.35em] mb-4">Cập nhật</p>
+              <h2 className="text-3xl md:text-4xl xl:text-5xl font-black text-[#1a2540] uppercase leading-tight">
+                Tin mới nhất
+              </h2>
+            </div>
+            <Link href="/news"
+              className="inline-flex items-center gap-3 text-sm font-black uppercase
+                tracking-[0.2em] text-[#1a2540] hover:text-[#00B0B9]
+                transition-colors duration-200 group self-end">
+              Xem thêm
+              <span className="inline-flex items-center justify-center w-9 h-9
+                border border-[#1a2540] group-hover:border-[#00B0B9]
+                group-hover:bg-[#00B0B9] group-hover:text-white
+                transition-all duration-200">
+                <IconArrow />
+              </span>
+            </Link>
+          </div>
+        </FadeIn>
+
+        {/* Grid tin tức — Coteccons: 1 bài lớn trái + list nhỏ phải */}
+        {loading ? (
+          <div className="grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] gap-8">
+            <div className="aspect-video bg-gray-100 animate-pulse" />
+            <div className="space-y-6">
+              {[1, 2, 3, 4].map(i => (
+                <div key={i} className="flex gap-4 pb-6 border-b border-gray-100">
+                  <div className="w-8 h-4 bg-gray-100 animate-pulse shrink-0 mt-1" />
+                  <div className="flex-1 space-y-2">
+                    <div className="h-4 bg-gray-100 animate-pulse w-full" />
+                    <div className="h-3 bg-gray-100 animate-pulse w-2/3" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : news.length === 0 ? (
+          <div className="py-16 text-center">
+            <div className="w-8 h-px bg-gray-200 mx-auto mb-4" />
+            <p className="text-gray-300 text-sm">Chưa có tin tức nào.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 lg:grid-cols-[1.3fr_1fr] gap-0 lg:gap-12">
+
+            {/* Bài lớn bên trái — ảnh full + title */}
+            <FadeIn direction="left">
+              {news[0] && (
+                <Link href={`/news/${news[0].slug}`}
+                  className="group flex flex-col cursor-pointer">
+                  {/* Ảnh */}
+                  <div className="relative aspect-video overflow-hidden mb-5">
+                    <Image
+                      src={news[0].thumbnailUrl || "/images/page/image-not-found.jpg"}
+                      alt={news[0].title}
+                      fill
+                      className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
+                      sizes="(max-width: 1024px) 100vw, 55vw"
+                      quality={80}
+                    />
+                    {/* Badge category */}
+                    {news[0].category?.name && (
+                      <div className="absolute top-4 left-4 bg-[#00B0B9] text-white text-[10px] font-black px-3 py-1.5 uppercase tracking-wider">
+                        {news[0].category.name}
+                      </div>
+                    )}
+                  </div>
+                  {/* Ngày + tiêu đề */}
+                  <p className="text-xs text-[#00B0B9] font-bold uppercase tracking-widest mb-3">
+                    {formatDate(news[0].publishedAt)}
+                  </p>
+                  <h3 className="text-xl md:text-2xl font-black text-[#1a2540] leading-snug
+                    group-hover:text-[#00B0B9] transition-colors duration-200 mb-3 uppercase">
+                    {news[0].title}
+                  </h3>
+                  <p className="text-gray-500 text-sm leading-relaxed line-clamp-3">
+                    {news[0].excerpt}
+                  </p>
+                  <div className="flex items-center gap-2 mt-5 text-[#1a2540] text-xs font-black uppercase tracking-wider
+                    group-hover:text-[#00B0B9] transition-colors duration-200">
+                    Đọc tiếp <IconArrow size={11} />
+                  </div>
+                </Link>
+              )}
+            </FadeIn>
+
+            {/* List nhỏ bên phải — numbered như Coteccons */}
+            <FadeIn direction="right" delay={100}>
+              <div className="space-y-0">
+                {news.slice(1, 7).map((article, i) => (
+                  <Link key={article.id} href={`/news/${article.slug}`}
+                    className="group flex gap-5 py-5 border-b border-gray-100 last:border-b-0 cursor-pointer">
+
+                    {/* Số thứ tự — style Coteccons */}
+                    <span className="text-xs font-black text-[#00B0B9]/40 group-hover:text-[#00B0B9]
+                      transition-colors duration-200 shrink-0 pt-0.5 tabular-nums tracking-widest">
+                      {String(i + 2).padStart(2, "0")}
+                    </span>
+
+                    {/* Text */}
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest mb-1.5">
+                        {formatDate(article.publishedAt)}
+                        {article.category?.name && ` · ${article.category.name}`}
+                      </p>
+                      <h4 className="text-sm font-bold text-[#1a2540] leading-snug line-clamp-2
+                        group-hover:text-[#00B0B9] transition-colors duration-200 uppercase">
+                        {article.title}
+                      </h4>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </FadeIn>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────
+// SECTION 6 — LIÊN HỆ (ContactSection giữ nguyên, thêm wrapper đẹp)
+// ─────────────────────────────────────────────────────────────────
+function ContactWrapper({ companyInfo }: { companyInfo: CompanyInfo }) {
+  return (
+    <section className="bg-[#1a2540] relative overflow-hidden">
+      <div className="absolute inset-0">
+        <Image src="/images/page/section-3-connect.png" alt="" fill
+          className="object-cover opacity-5" quality={40} sizes="100vw" />
+      </div>
+      <div className="relative z-10">
+        <ContactSection companyInfo={companyInfo} />
+      </div>
+    </section>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────
+// MAIN EXPORT
+// ─────────────────────────────────────────────────────────────────
+export default function HomeClient({ heroSlides, interiorStyles, architectureTypes, companyInfo }: HomeProps) {
+
+  if (!heroSlides || heroSlides.length === 0) {
     return (
-      <main className="pt-[72px]">
-        <section className="w-full h-screen bg-gray-100 flex items-center justify-center">
-          <p className="text-gray-400 text-lg italic">Chưa có slide nào. Hãy thêm qua Admin.</p>
-        </section>
-      </main>
+      <div className="w-full h-screen bg-[#0f1829] flex items-center justify-center">
+        <p className="text-white/20 text-sm">Chưa có slide nào — thêm qua Admin</p>
+      </div>
     );
   }
 
   return (
-    <main className="pt-[72px]">
-      {/* ══════════════════════════════════════════════
-          HERO — full screen, không text overlay, mũi tên 2 bên
-          ══════════════════════════════════════════════ */}
-      <section className="relative w-full overflow-hidden" style={{ height: "calc(100vh - 72px)" }}>
-        {/* Slides */}
-        {slides.map((slide, i) => (
-          <div
-            key={slide.id}
-            className={`absolute inset-0 transition-opacity duration-700 ${
-              i === currentSlide ? "opacity-100 z-10" : "opacity-0 z-0"
-            }`}
-          >
-            {slide.video ? (
-              <video
-                src={slide.video}
-                className="absolute inset-0 w-full h-full object-cover"
-                autoPlay loop muted playsInline
-              />
-            ) : (
-              <Image
-                src={slide.image || "/images/page/image-not-found.jpg"}
-                alt={slide.title || "Hero"}
-                fill
-                className="object-cover"
-                priority={i === 0}
-                fetchPriority={i === 0 ? "high" : "auto"}
-                sizes="100vw"
-                quality={i === 0 ? 90 : 75}
-              />
-            )}
-            {/* overlay nhẹ phía dưới để thanh news dễ đọc */}
-            <div className="absolute bottom-0 left-0 right-0 h-40 bg-gradient-to-t from-black/30 to-transparent" />
-          </div>
-        ))}
+    // Không có pt-[72px] — header là fixed, không chiếm không gian
+    <div>
+      {/* 1. HERO fullscreen */}
+      <HeroSection slides={heroSlides} />
 
-        {/* Mũi tên trái */}
-        <button
-          onClick={prev}
-          className="absolute left-4 top-1/2 -translate-y-1/2 z-20 w-12 h-12 flex items-center justify-center rounded-full border border-white/50 bg-black/20 text-white hover:bg-black/40 hover:border-white transition-all duration-200 cursor-pointer backdrop-blur-sm"
-          aria-label="Slide trước"
-        >
-          <FaChevronLeft size={16} />
-        </button>
-
-        {/* Mũi tên phải */}
-        <button
-          onClick={next}
-          className="absolute right-4 top-1/2 -translate-y-1/2 z-20 w-12 h-12 flex items-center justify-center rounded-full border border-white/50 bg-black/20 text-white hover:bg-black/40 hover:border-white transition-all duration-200 cursor-pointer backdrop-blur-sm"
-          aria-label="Slide tiếp"
-        >
-          <FaChevronRight size={16} />
-        </button>
-
-        {/* Dots chỉ vị trí slide */}
-        <div className="absolute bottom-16 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
-          {slides.map((_, i) => (
-            <button
-              key={i}
-              onClick={() => changeSlide(i)}
-              className={`rounded-full cursor-pointer transition-all duration-300 ${
-                i === currentSlide
-                  ? "w-6 h-2 bg-[#00B0B9]"
-                  : "w-2 h-2 bg-white/50 hover:bg-white/80"
-              }`}
-              aria-label={`Slide ${i + 1}`}
-            />
-          ))}
-        </div>
-
-        {/* Thanh tin tức navy phía dưới */}
-        <NewsTicker news={tickerNews} />
-      </section>
-
-      {/* ══════════════════════════════════════════════
-          GIỚI THIỆU CÔNG TY
-          ══════════════════════════════════════════════ */}
+      {/* 2. VỀ CHÚNG TÔI */}
       <FadeIn>
-        <section className="py-20 bg-white">
-          <div className="max-w-7xl mx-auto px-6 xl:px-8">
-            <div className="text-center mb-12">
-              <p className="text-xs uppercase tracking-[0.3em] text-[#00B0B9] font-bold mb-3">Về chúng tôi</p>
-              <h2 className="text-2xl md:text-4xl font-black text-[#1a2540] leading-tight mb-4">
-                {companyInfo.name}
-              </h2>
-              <p className="text-gray-500 italic text-lg max-w-2xl mx-auto">"{companyInfo.slogan}"</p>
-              <div className="w-16 h-1 bg-[#00B0B9] mx-auto mt-6" />
-            </div>
-
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-12 items-center">
-              <div className="space-y-5 text-gray-600 leading-relaxed text-base">
-                <p dangerouslySetInnerHTML={{ __html: companyInfo.description }} />
-
-                <ul className="space-y-3">
-                  {[
-                    { label: "Quy trình", text: "Xin phép → Thiết kế → Xây dựng → Nội thất → Hoàn công" },
-                    { label: "Giá trị cốt lõi", text: "Tận tâm – Tầm nhìn – Uy tín – Sáng tạo – Chất lượng" },
-                    { label: "Đội ngũ", text: `${companyInfo.stats?.totalEmployees ?? 0} nhân viên — ${companyInfo.stats?.totalEngineers ?? 0} kỹ sư — ${companyInfo.stats?.totalArchitects ?? 0} kiến trúc sư` },
-                  ].map((item, i) => (
-                    <li key={i} className="flex gap-3">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#00B0B9] mt-2 shrink-0" />
-                      <span>
-                        <strong className="text-[#1a2540]">{item.label}:</strong>{" "}
-                        {item.text}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-
-                <div className="flex flex-wrap gap-4 pt-4">
-                  <Link
-                    href="/introduction"
-                    className="inline-flex items-center gap-2 px-7 py-3 bg-[#1a2540] text-white text-sm font-bold uppercase tracking-wider hover:bg-[#00B0B9] transition-colors duration-200"
-                  >
-                    Hồ sơ năng lực <FaArrowRight size={12} />
-                  </Link>
-                  {companyInfo.hotlines?.[0] && (
-                    <a
-                      href={`tel:${companyInfo.hotlines[0].replace(/\D/g, "")}`}
-                      className="inline-flex items-center gap-2 px-7 py-3 border-2 border-[#1a2540] text-[#1a2540] text-sm font-bold uppercase tracking-wider hover:border-[#00B0B9] hover:text-[#00B0B9] transition-colors duration-200"
-                    >
-                      {companyInfo.hotlines[0]}
-                    </a>
-                  )}
-                </div>
-              </div>
-
-              <div className="relative aspect-[4/3] overflow-hidden">
-                <Image
-                  src={companyInfo.thumbnail?.url || "/images/page/image-not-found.jpg"}
-                  alt={companyInfo.name}
-                  fill
-                  className="object-cover hover:scale-105 transition-transform duration-700"
-                  sizes="(max-width: 1280px) 100vw, 50vw"
-                  quality={80}
-                />
-                {/* viền teal góc dưới phải */}
-                <div className="absolute bottom-0 right-0 w-16 h-16 border-b-4 border-r-4 border-[#00B0B9]" />
-              </div>
-            </div>
-          </div>
-        </section>
+        <AboutSection companyInfo={companyInfo} />
       </FadeIn>
 
-      {/* ══════════════════════════════════════════════
-          DỰ ÁN NỔI BẬT
-          ══════════════════════════════════════════════ */}
-      <FadeIn delay={100}>
-        <section className="w-full bg-[#f7f8f9] py-20 relative">
-          <div className="max-w-7xl mx-auto px-6 xl:px-8">
-            <div className="flex items-end justify-between mb-10">
-              <div>
-                <p className="text-xs uppercase tracking-[0.3em] text-[#00B0B9] font-bold mb-2">Portfolio</p>
-                <h2 className="text-2xl md:text-4xl font-black text-[#1a2540]">Dự án nổi bật</h2>
-              </div>
-              <Link
-                href="/projects"
-                className="hidden md:flex items-center gap-2 text-sm font-bold text-[#1a2540] hover:text-[#00B0B9] transition-colors uppercase tracking-wider"
-              >
-                Xem tất cả <FaArrowRight size={12} />
-              </Link>
-            </div>
-            <ConstructionFurnitureSection />
-          </div>
-        </section>
-      </FadeIn>
+      {/* 3. DỊCH VỤ / ĐỊNH HƯỚNG */}
+      <ServicesSection interiorStyles={interiorStyles} architectureTypes={architectureTypes} />
 
-      {/* ══════════════════════════════════════════════
-          DỊCH VỤ — nền tối
-          ══════════════════════════════════════════════ */}
-      <section className="w-full bg-[#1a2540] relative">
-        <div className="absolute inset-0">
-          <div className="sticky top-0 h-screen w-full">
-            <Image
-              src="/images/page/section-4-5-overlay-image.jpg"
-              alt="overlay"
-              fill
-              className="object-cover opacity-20"
-              quality={60}
-              sizes="100vw"
-            />
-          </div>
-        </div>
-        <div className="relative z-10">
-          <DropdownCard
-            title="Nội thất"
-            subtitle="Thiết kế nội thất hiện đại và tinh tế"
-            description="Nguyễn Minh Khang mang đến dịch vụ thiết kế nội thất hiện đại, tối giản và chú trọng công năng. Chúng tôi tạo không gian sang trọng, tinh tế và phù hợp phong cách sống của từng khách hàng."
-            items={interiorStyles}
-            variant="furniture"
-            linkText="Xem chi tiết nội thất"
-            linkHref="/furniture"
-          />
-          <DropdownCard
-            title="Kiến trúc"
-            subtitle="Thiết kế kiến trúc nhà phố và biệt thự"
-            description="Nguyễn Minh Khang mang đến giải pháp thiết kế kiến trúc hiện đại, tối ưu và giàu tính thẩm mỹ. Công trình bền vững, hài hòa và phù hợp nhu cầu của từng khách hàng."
-            items={architectureTypes}
-            variant="construction"
-            linkText="Xem chi tiết kiến trúc"
-            linkHref="/construction"
-          />
-          <ContactSection companyInfo={companyInfo} />
-        </div>
-      </section>
+      {/* 4. DỰ ÁN NỔI BẬT */}
+      <ProjectsSection />
 
-      {/* ══════════════════════════════════════════════
-          TIN TỨC
-          ══════════════════════════════════════════════ */}
-      <section className="w-full bg-white py-16">
-        <div className="max-w-7xl mx-auto px-6 xl:px-8">
-          <div className="flex items-end justify-between mb-10">
-            <div>
-              <p className="text-xs uppercase tracking-[0.3em] text-[#00B0B9] font-bold mb-2">Cập nhật</p>
-              <h2 className="text-2xl md:text-4xl font-black text-[#1a2540]">Tin tức mới nhất</h2>
-            </div>
-            <Link
-              href="/news"
-              className="hidden md:flex items-center gap-2 text-sm font-bold text-[#1a2540] hover:text-[#00B0B9] transition-colors uppercase tracking-wider"
-            >
-              Xem tất cả <FaArrowRight size={12} />
-            </Link>
-          </div>
-          <NewsSection />
-        </div>
-      </section>
-    </main>
+      {/* 5. TIN TỨC */}
+      <NewsListSection />
+
+      {/* 6. LIÊN HỆ */}
+      <ContactWrapper companyInfo={companyInfo} />
+    </div>
   );
 }
