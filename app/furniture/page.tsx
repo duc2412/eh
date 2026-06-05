@@ -1,93 +1,210 @@
 import ContactSection from "@/components/ContactSection";
 import NewsSection from "@/components/NewsSection";
 import FadeIn from "@/components/FadeIn";
-import { GiClick } from "react-icons/gi";
-import { getInteriorStyles, getHeroSlides, getCompanyInfo } from "@/lib/data-service";
+import {
+  getInteriorStyles,
+  getHeroSlides,
+  getCompanyInfo,
+} from "@/lib/data-service";
+
 import Image from "next/image";
-import type { Metadata } from 'next';
+import Link from "next/link";
+import type { Metadata } from "next";
+import { ArrowUpRight } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Nguyen Minh Khang - Thiết Kế Nội Thất Hiện Đại | Đa Dạng Phong Cách TP.HCM",
-  description: "Nguyen Minh Khang - Thiết kế nội thất hiện đại, tối giản, cổ điển, Scandinavian. Công ty thiết kế và thi công nội thất trọn gói tại TP.HCM.",
-  keywords: ["Nguyen Minh Khang", "thiết kế nội thất Nguyen Minh Khang", "thiết kế Nguyen Minh Khang", "thiết kế nội thất", "thi công nội thất", "phong cách nội thất"],
-  openGraph: {
-    title: "Nguyen Minh Khang - Thiết Kế Nội Thất Hiện Đại",
-    description: "Thiết kế và thi công nội thất bởi Nguyen Minh Khang tại TP.HCM",
-  },
+  title:
+    "Nguyen Minh Khang - Thiết Kế Nội Thất Hiện Đại | Đa Dạng Phong Cách TP.HCM",
+  description:
+    "Nguyen Minh Khang - Thiết kế nội thất hiện đại, tối giản, cổ điển, Scandinavian.",
 };
 
-export const revalidate = 1800; // Revalidate every 30 minutes
+export const revalidate = 1800;
 
 export default async function FurniturePage() {
   const [interiorStyles, heroSlides, companyInfo] = await Promise.all([
     getInteriorStyles(),
-    getHeroSlides('furniture'),
-    getCompanyInfo()
+    getHeroSlides("furniture"),
+    getCompanyInfo(),
   ]);
 
+  const hero = heroSlides?.[0];
+
   return (
-    <main className="min-h-screen">
+    <main className="bg-white overflow-hidden">
       <FadeIn>
-        <section className="w-full bg-linear-to-b from-gray-800 to-gray-900 relative">
-        <div className="absolute inset-0">
-          <div className="sticky top-0 h-screen w-full">
-            {heroSlides.length > 0 && heroSlides[0].image ? (
-              <Image src={heroSlides[0].image || '/images/page/image-not-found.jpg'} alt="overlay-image" fill className="object-cover" priority />
-            ) : (
-              <Image src="/images/page/overlay-noithat.jpg" alt="overlay-image" fill className="object-cover" priority />
-            )}
-            <div className="absolute inset-0 bg-[#1f2020]/75"></div>
-          </div>
-        </div>
+        {/* HERO SECTION */}
+        <section className="relative h-screen w-full">
+          <Image
+            src={hero?.image || "/images/page/overlay-noithat.jpg"}
+            alt="Interior Hero"
+            fill
+            priority
+            className="object-cover"
+          />
 
-        {heroSlides.length > 0 && (
-          <div className="relative z-10 flex flex-col items-center justify-center px-6 md:px-4 text-center pt-46">
-            <h2 className="text-xl md:text-2xl font-bold text-white mb-4 leading-10">{heroSlides[0].title}</h2>
-            {heroSlides[0].subtitle && (
-              <h3 className="text-lg text-white italic max-w-3xl pb-4">{heroSlides[0].subtitle}</h3>
-            )}
-            <div className='w-[300px] h-px rounded-full bg-white'></div>
-            {heroSlides[0].description && (
-              <p className="max-w-3xl 2xl:max-w-4xl mt-4 text-gray-100 text-lg leading-relaxed">{heroSlides[0].description}</p>
-            )}
-          </div>
-        )}
+          <div className="absolute inset-0 bg-black/60"></div>
 
-        <div className="relative z-10 h-full flex flex-col items-center justify-end pb-10 text-center">
-          {interiorStyles.length === 0 ? (
-            <div className="w-full py-20 text-center">
-              <p className="text-xl text-white">Không có dữ liệu</p>
-              <p className="mt-2 text-gray-300">Hiện tại chưa có phong cách nội thất nào.</p>
+          <div className="relative z-10 flex h-full items-center">
+            <div className="max-w-7xl mx-auto px-6 lg:px-12 w-full">
+              <div className="max-w-4xl">
+                <p className="uppercase tracking-[6px] text-gray-300 text-sm mb-6">
+                  Interior Design & Construction
+                </p>
+
+                <h1 className="text-white text-5xl md:text-7xl font-light leading-tight tracking-tight">
+                  {hero?.title || "Thiết Kế Nội Thất Đẳng Cấp"}
+                </h1>
+
+                <div className="w-32 h-[2px] bg-white my-8"></div>
+
+                <p className="text-gray-200 text-lg md:text-xl leading-relaxed max-w-2xl">
+                  {hero?.description ||
+                    "Kiến tạo không gian sống hiện đại với phong cách thiết kế tối giản và sang trọng."}
+                </p>
+              </div>
             </div>
-          ) : (
-            <div className="w-full h-full grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 border-y border-white mt-20">
-              {interiorStyles.map((item, idx) => (
-                <a key={item.id} href={`/furniture/${item.slug}`} className="group border-r border-white h-full p-3 flex flex-col items-end justify-end gap-2 cursor-pointer">
-                  <div className="flex items-center justify-start">
-                    <span className="px-2 bg-[#1a2540] text-base 2xl:text-xl font-bold italic text-white rounded-full"> {item.order} </span>
-                  </div>
-                  <h3 className="text-gray-200 text-xl xl:text-lg 2xl:text-2xl italic font-semibold">{item.name}</h3>
-                  <div className="w-full overflow-hidden flex items-center justify-center h-[55vh] lg:h-[60vh] relative">
-                    <Image src={item.image || '/images/page/image-not-found.jpg'} alt={item.name} fill className="object-cover group-hover:scale-105 transition-all duration-300" sizes="(max-width: 768px) 50vw, (max-width: 1280px) 33vw, 16vw" quality={75} />
-                    <div className="absolute inset-0 bg-black/70 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                      <span className="text-white rounded-full p-3 bg-[#1a2540] text-xl" style={{ animation: 'scaleUpDown 1.1s ease-in-out infinite' }}><GiClick /></span>
+          </div>
+
+          <div className="absolute bottom-10 left-10 z-20">
+            <div className="flex items-center gap-3 text-white">
+              <div className="w-16 h-[1px] bg-white"></div>
+
+              <span className="uppercase text-xs tracking-[4px]">
+                Scroll Down
+              </span>
+            </div>
+          </div>
+        </section>
+
+        {/* ABOUT SECTION */}
+        <section className="py-24 lg:py-36 bg-[#f5f5f3]">
+          <div className="max-w-7xl mx-auto px-6 lg:px-12">
+            <div className="grid lg:grid-cols-2 gap-20 items-center">
+              <div>
+                <p className="text-sm tracking-[5px] uppercase text-gray-500 mb-5">
+                  About Us
+                </p>
+
+                <h2 className="text-4xl lg:text-6xl font-light text-[#111] leading-tight mb-8">
+                  Không gian sống mang dấu ấn kiến trúc hiện đại
+                </h2>
+
+                <p className="text-gray-600 leading-8 text-lg">
+                  Chúng tôi chuyên thiết kế và thi công nội thất cao cấp,
+                  tạo nên những không gian sống hiện đại, tinh tế và đầy cảm hứng.
+                </p>
+              </div>
+
+              <div className="relative h-[600px] overflow-hidden">
+                <Image
+                  src="/images/page/overlay-noithat.jpg"
+                  alt="Interior"
+                  fill
+                  className="object-cover hover:scale-105 transition-all duration-700"
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* INTERIOR STYLES */}
+        <section className="bg-white py-24 lg:py-32">
+          <div className="max-w-7xl mx-auto px-6 lg:px-12">
+            <div className="mb-20">
+              <p className="uppercase tracking-[5px] text-gray-500 text-sm mb-5">
+                Interior Styles
+              </p>
+
+              <h2 className="text-4xl lg:text-6xl font-light text-[#111] max-w-4xl leading-tight">
+                Đa dạng phong cách nội thất cao cấp
+              </h2>
+            </div>
+
+            <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-10">
+              {interiorStyles.map((item, index) => (
+                <Link
+                  key={item.id}
+                  href={`/furniture/${item.slug}`}
+                  className={`group block ${
+                    index % 2 === 1 ? "xl:translate-y-20" : ""
+                  }`}
+                >
+                  <div className="relative overflow-hidden">
+                    <div className="relative h-[500px]">
+                      <Image
+                        src={
+                          item.image ||
+                          "/images/page/image-not-found.jpg"
+                        }
+                        alt={item.name}
+                        fill
+                        className="object-cover group-hover:scale-105 transition-all duration-700"
+                      />
+
+                      <div className="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-all duration-500"></div>
+                    </div>
+
+                    <div className="absolute top-6 left-6">
+                      <span className="text-white text-sm tracking-[3px]">
+                        0{item.order}
+                      </span>
                     </div>
                   </div>
-                </a>
+
+                  <div className="pt-8 flex items-center justify-between border-b border-gray-200 pb-6">
+                    <div>
+                      <h3 className="text-2xl text-[#111] font-light mb-2">
+                        {item.name}
+                      </h3>
+
+                      <p className="text-gray-500 text-sm uppercase tracking-[3px]">
+                        Interior Design
+                      </p>
+                    </div>
+
+                    <div className="w-12 h-12 rounded-full border border-gray-300 flex items-center justify-center group-hover:bg-black group-hover:text-white transition-all duration-300">
+                      <ArrowUpRight size={20} />
+                    </div>
+                  </div>
+                </Link>
               ))}
             </div>
-          )}
-        </div>
+          </div>
+        </section>
 
-        <div className="relative z-10">
-          <ContactSection companyInfo={companyInfo} />
-        </div>
-      </section>
-      </FadeIn>
+        {/* CONTACT */}
+        <section className="bg-[#111111] py-24">
+          <div className="max-w-7xl mx-auto px-6 lg:px-12">
+            <div className="mb-16">
+              <p className="uppercase tracking-[5px] text-gray-400 text-sm mb-5">
+                Contact
+              </p>
 
-      <FadeIn delay={100}>
-        <section className="w-full bg-white py-12">
-          <NewsSection />
+              <h2 className="text-4xl lg:text-6xl text-white font-light leading-tight max-w-4xl">
+                Đồng hành cùng bạn kiến tạo không gian sống đẳng cấp
+              </h2>
+            </div>
+
+            <ContactSection companyInfo={companyInfo} />
+          </div>
+        </section>
+
+        {/* NEWS */}
+        <section className="bg-[#f7f7f7] py-24">
+          <div className="max-w-7xl mx-auto px-6 lg:px-12">
+            <div className="mb-16">
+              <p className="uppercase tracking-[5px] text-gray-500 text-sm mb-5">
+                News & Insights
+              </p>
+
+              <h2 className="text-4xl lg:text-6xl font-light text-[#111]">
+                Tin tức & xu hướng nội thất
+              </h2>
+            </div>
+
+            <NewsSection />
+          </div>
         </section>
       </FadeIn>
     </main>
