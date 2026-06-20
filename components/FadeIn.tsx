@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, ReactNode } from 'react';
+import { useEffect, useRef, useState, ReactNode } from 'react';
 
 interface FadeInProps {
   children: ReactNode;
@@ -16,19 +16,20 @@ export default function FadeIn({
   className = ''
 }: FadeInProps) {
   const ref = useRef<HTMLDivElement>(null);
+  const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          setTimeout(() => {
-            entry.target.classList.add('fade-in-visible');
+          window.setTimeout(() => {
+            setIsVisible(true);
           }, delay);
         }
       },
       {
-        threshold: 0.05,
-        rootMargin: '0px 0px 150px 0px'
+        threshold: 0.1,
+        rootMargin: '0px 0px 220px 0px'
       }
     );
 
@@ -36,13 +37,16 @@ export default function FadeIn({
       observer.observe(ref.current);
     }
 
+    const fallbackTimer = window.setTimeout(() => setIsVisible(true), 220 + delay);
+
     return () => {
       observer.disconnect();
+      window.clearTimeout(fallbackTimer);
     };
   }, [delay]);
 
   return (
-    <div ref={ref} className={`fade-in fade-in-${direction} ${className}`}>
+    <div ref={ref} className={`fade-in fade-in-${direction} ${isVisible ? 'fade-in-visible' : ''} ${className}`}>
       {children}
     </div>
   );

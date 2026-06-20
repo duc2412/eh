@@ -5,11 +5,13 @@ import { useEffect, useState } from "react";
 import { FaMapMarkerAlt, FaPhoneAlt, FaEnvelope, FaGlobe, FaClock } from "react-icons/fa";
 import { getProjects } from "@/lib/client-data-service";
 import { useData } from "@/contexts/DataContext";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export default function Footer() {
   const [galleryImages, setGalleryImages] = useState<{ id: number, image: string, title: string }[]>([]);
   const [galleryLoading, setGalleryLoading] = useState(true);
   const { companyInfo, interiorStyles, architectureTypes, projectCategories, loading, error } = useData();
+  const { t } = useLanguage();
 
   useEffect(() => {
     const fetchGallery = async () => {
@@ -36,7 +38,7 @@ export default function Footer() {
         <div className="max-w-7xl mx-auto px-6 xl:px-0 flex items-center justify-center py-20">
           <div className="text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#1a2540] mx-auto"></div>
-            <p className="mt-4 text-gray-600">Đang tải thông tin...</p>
+            <p className="mt-4 text-gray-600">{t('footer', 'loading')}</p>
           </div>
         </div>
       </footer>
@@ -61,41 +63,41 @@ export default function Footer() {
             <div className="space-y-2 text-base 2xl:text-lg">
               <div className="flex gap-2 items-center">
                 <FaMapMarkerAlt className="text-red-600 mt-0.5 shrink-0" size={16} />
-                <div><p className="text-gray-800">Trụ sở chính: {companyInfo.addresses.main}</p></div>
+                <div><p className="text-gray-800">{t('footer', 'mainOffice')}: {companyInfo.addresses.main}</p></div>
               </div>
 
               {companyInfo.addresses.secondary && (
                 <div className="flex gap-2 items-center">
                   <FaMapMarkerAlt className="text-red-600 mt-0.5 shrink-0" size={16} />
-                  <div><p className="text-gray-800">Chi nhánh: {companyInfo.addresses.secondary}</p></div>
+                  <div><p className="text-gray-800">{t('footer', 'branch')}: {companyInfo.addresses.secondary}</p></div>
                 </div>
               )}
 
               {companyInfo.hotlines.map((phone, index) => (
                 <div key={index} className="flex gap-2 items-center">
                   <FaPhoneAlt className="text-red-600 mt-0.5 shrink-0" size={16} />
-                  <div><p className="text-gray-700">Hotline: {phone}</p></div>
+                  <div><p className="text-gray-700">{t('footer', 'hotline')}: {phone}</p></div>
                 </div>
               ))}
 
               {companyInfo.emails.map((email, index) => (
                 <div key={index} className="flex gap-2 items-center">
                   <FaEnvelope className="text-red-600 mt-0.5 shrink-0" size={16} />
-                  <div><p className="text-gray-700">Email: {email}</p></div>
+                  <div><p className="text-gray-700">{t('footer', 'email')}: {email}</p></div>
                 </div>
               ))}
 
               {companyInfo.website && (
                 <div className="flex gap-2 items-center">
                   <FaGlobe className="text-red-600 mt-0.5 shrink-0" size={16} />
-                  <div><p className="text-gray-700">Website: {companyInfo.website}</p></div>
+                  <div><p className="text-gray-700">{t('footer', 'website')}: {companyInfo.website}</p></div>
                 </div>
               )}
 
               {companyInfo.workingHours && (
                 <div className="flex gap-2 items-center">
                   <FaClock className="text-red-600 mt-0.5 shrink-0" size={16} />
-                  <div><p className="text-gray-700">Giờ làm việc: {companyInfo.workingHours}</p></div>
+                  <div><p className="text-gray-700">{t('footer', 'workingHours')}: {companyInfo.workingHours}</p></div>
                 </div>
               )}
             </div>
@@ -160,7 +162,7 @@ export default function Footer() {
           </div>
 
           <div className="mt-3 md:mt-0">
-            <h3 className="text-xl md:text-lg 2xl:text-xl font-bold text-[#1a2540] mb-2">Thiết kế nội thất</h3>
+            <h3 className="text-xl md:text-lg 2xl:text-xl font-bold text-[#1a2540] mb-2">{t('footer', 'interiorDesign')}</h3>
             <ul className="space-y-1.5 text-base 2xl:text-lg text-gray-700">
               {interiorStyles.map((style) => (
                 <li key={style.id}>
@@ -173,7 +175,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h3 className="text-xl md:text-lg 2xl:text-xl font-bold text-[#1a2540] mb-2">Thiết kế kiến trúc</h3>
+            <h3 className="text-xl md:text-lg 2xl:text-xl font-bold text-[#1a2540] mb-2">{t('footer', 'architectureDesign')}</h3>
             <ul className="space-y-1.5 text-base 2xl:text-lg text-gray-700">
               {architectureTypes.map((type) => (
                 <li key={type.id}>
@@ -186,12 +188,12 @@ export default function Footer() {
           </div>
 
           <div>
-            <h3 className="text-xl md:text-lg 2xl:text-xl font-bold text-[#1a2540] mb-3 border-b-2 pb-2 border-[#1a2540]">Bản đồ</h3>
+            <h3 className="text-xl md:text-lg 2xl:text-xl font-bold text-[#1a2540] mb-3 border-b-2 pb-2 border-[#1a2540]">{t('footer', 'map')}</h3>
             <div className="mb-4 overflow-hidden rounded-xs border-2 border-gray-300">
               <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3918.9671204214796!2d106.59580757541003!3d10.813828089337237!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x31752b9661d5ac7f%3A0xd51fbc70eca6a61!2zNjcvNTYvNS8xMywgxJAuIE5ndXnhu4VuIFRo4buLIFTDuiwgQsOsbmggSMawbmcgSG_DoCBCLCBCw6xuaCBUw6JuLCBUaMOgbmggcGjhu5EgSOG7kyBDaMOtIE1pbmgsIFZp4buHdCBOYW0!5e0!3m2!1svi!2s!4v1768213154287!5m2!1svi!2s" width="100%" height="240" loading="lazy"></iframe>
             </div>
 
-            <h3 className="text-xl md:text-lg 2xl:text-xl font-bold text-[#1a2540] mb-3 border-b-2 pb-2 border-[#1a2540]">Thư viện ảnh</h3>
+            <h3 className="text-xl md:text-lg 2xl:text-xl font-bold text-[#1a2540] mb-3 border-b-2 pb-2 border-[#1a2540]">{t('footer', 'gallery')}</h3>
             <div className="grid grid-cols-4 gap-2 min-h-[200px]">
               {galleryLoading ? (
                 [1, 2, 3, 4, 5, 6, 7, 8].map((idx) => (
@@ -217,7 +219,7 @@ export default function Footer() {
         <div className="bg-[#1a2540] text-white text-center py-3 block">
           <h3 className="text-xl 2xl:text-lg leading-7 md:text-sm px-4 md:px-0">
             Copyright © 2026 - CTY TNHH NGUYEN MINH KHANG Architects. All rights reserved.{" "}
-            <a href="#" className="underline hover:opacity-80 transition-opacity duration-300"> Design by Le Van Quy(DavidLee) </a>
+            <a href="#" className="underline hover:opacity-80 transition-opacity duration-300"> {t('footer', 'designBy')} Le Van Quy(DavidLee) </a>
           </h3>
         </div>
       </div>

@@ -9,6 +9,7 @@ import ConstructionFurnitureSection from "@/components/ConstructionFurnitureSect
 import FadeIn from "@/components/FadeIn";
 import type { HeroSlide, InteriorStyle, ArchitectureType, CompanyInfo, News } from "@/types";
 import { getNews } from "@/lib/client-data-service";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 // ─── Icons inline để tránh import thêm package ───────────────────
 const IconChevronLeft = () => (
@@ -41,6 +42,7 @@ interface HomeProps {
 // Coteccons: fullscreen slide, chữ lớn góc dưới trái, ticker chạy ngang
 // ─────────────────────────────────────────────────────────────────
 function HeroSection({ slides }: { slides: HeroSlide[] }) {
+  const { t } = useLanguage();
   const [current, setCurrent] = useState(0);
   const [prev, setPrev] = useState<number | null>(null);
   const [animating, setAnimating] = useState(false);
@@ -148,7 +150,7 @@ function HeroSection({ slides }: { slides: HeroSlide[] }) {
               text-white text-xs font-black uppercase tracking-[0.2em]
               hover:bg-white hover:text-[#1a2540] hover:border-white
               transition-all duration-300 group">
-            Xem dự án
+            {t('home', 'viewProjects')}
             <span className="group-hover:translate-x-1 transition-transform duration-200">
               <IconArrow size={12} />
             </span>
@@ -253,11 +255,12 @@ function HeroSection({ slides }: { slides: HeroSlide[] }) {
 // Coteccons: text trái + ảnh CEO phải, số liệu stats dạng grid lớn
 // ─────────────────────────────────────────────────────────────────
 function AboutSection({ companyInfo }: { companyInfo: CompanyInfo }) {
+  const { t } = useLanguage();
   const stats = [
-    { value: companyInfo.stats?.totalProjects ?? "100+", label: "Dự án" },
-    { value: companyInfo.stats?.totalEngineers ?? "1400+", label: "Kỹ sư" },
-    { value: companyInfo.stats?.totalEmployees ?? "200+", label: "Nhân sự cấp quản lý" },
-    { value: "2014", label: "Thành lập năm" },
+    { value: companyInfo.stats?.totalProjects ?? "100+", label: t('home', 'projectsLabel') },
+    { value: companyInfo.stats?.totalEngineers ?? "1400+", label: t('home', 'engineersLabel') },
+    { value: companyInfo.stats?.totalEmployees ?? "200+", label: t('home', 'managementLabel') },
+    { value: "2014", label: t('home', 'establishedLabel') },
   ];
 
   return (
@@ -270,7 +273,7 @@ function AboutSection({ companyInfo }: { companyInfo: CompanyInfo }) {
           <FadeIn direction="left">
             {/* Label nhỏ */}
             <p className="text-xs text-[#00B0B9] font-black uppercase tracking-[0.35em] mb-6">
-              Về chúng tôi
+              {t('home', 'aboutUs')}
             </p>
 
             {/* Tiêu đề h2 — Coteccons dùng serif/condensed bold rất lớn */}
@@ -341,6 +344,7 @@ function ServicesSection({ interiorStyles, architectureTypes }: {
   architectureTypes: ArchitectureType[];
 }) {
   const [activeTab, setActiveTab] = useState(0);
+  const { t } = useLanguage();
 
   // Gộp dịch vụ: nội thất + kiến trúc
   const services = [
@@ -385,9 +389,9 @@ function ServicesSection({ interiorStyles, architectureTypes }: {
         {/* Header section */}
         <div className="mb-14 flex items-start justify-between flex-wrap gap-6">
           <div>
-            <p className="text-xs text-[#00B0B9] font-black uppercase tracking-[0.35em] mb-4">Dịch vụ</p>
+            <p className="text-xs text-[#00B0B9] font-black uppercase tracking-[0.35em] mb-4">{t('home', 'services')}</p>
             <h2 className="text-3xl md:text-4xl xl:text-5xl font-black text-white uppercase leading-tight">
-              Định hướng<br />phát triển
+              {t('home', 'developmentDirection').split(' ').slice(0, -1).join(' ')}<br />{t('home', 'developmentDirection').split(' ').slice(-1).join(' ')}
             </h2>
           </div>
           <Link href="/furniture"
@@ -446,7 +450,7 @@ function ServicesSection({ interiorStyles, architectureTypes }: {
                     <Link href={item.slug}
                       className="inline-flex items-center gap-2 mt-3 text-[#00B0B9] text-xs
                         font-black uppercase tracking-wider hover:text-white transition-colors duration-200">
-                      Xem chi tiết <IconArrow size={10} />
+                      {t('home', 'viewDetail')} <IconArrow size={10} />
                     </Link>
                   </div>
                 </div>
@@ -494,6 +498,7 @@ function ServicesSection({ interiorStyles, architectureTypes }: {
 // Coteccons: header + grid ảnh dự án, numbered list bên cạnh
 // ─────────────────────────────────────────────────────────────────
 function ProjectsSection() {
+  const { t } = useLanguage();
   return (
     <section className="bg-[#f5f5f0] py-20 md:py-28">
       <div className="max-w-7xl mx-auto px-8 md:px-14">
@@ -501,16 +506,16 @@ function ProjectsSection() {
         <FadeIn>
           <div className="flex items-end justify-between mb-12 flex-wrap gap-4">
             <div>
-              <p className="text-xs text-[#00B0B9] font-black uppercase tracking-[0.35em] mb-4">Portfolio</p>
+              <p className="text-xs text-[#00B0B9] font-black uppercase tracking-[0.35em] mb-4">{t('home', 'portfolio')}</p>
               <h2 className="text-3xl md:text-4xl xl:text-5xl font-black text-[#1a2540] uppercase leading-tight">
-                Dự án<br />nổi bật
+                {t('home', 'featuredProjects').split(' ').slice(0, -1).join(' ')}<br />{t('home', 'featuredProjects').split(' ').slice(-1).join(' ')}
               </h2>
             </div>
             <Link href="/projects"
               className="inline-flex items-center gap-3 text-sm font-black uppercase
                 tracking-[0.2em] text-[#1a2540] hover:text-[#00B0B9]
                 transition-colors duration-200 group self-end">
-              Xem tất cả
+              {t('home', 'viewAll')}
               <span className="inline-flex items-center justify-center w-9 h-9
                 border border-[#1a2540] group-hover:border-[#00B0B9]
                 group-hover:bg-[#00B0B9] group-hover:text-white
@@ -531,6 +536,7 @@ function ProjectsSection() {
 // Coteccons: "Tin mới nhất" + danh sách numbered, 2 cột lớn/nhỏ
 // ─────────────────────────────────────────────────────────────────
 function NewsListSection() {
+  const { t } = useLanguage();
   const [news, setNews] = useState<News[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -551,9 +557,9 @@ function NewsListSection() {
         <FadeIn>
           <div className="flex items-end justify-between mb-12 border-b border-gray-100 pb-8 flex-wrap gap-4">
             <div>
-              <p className="text-xs text-[#00B0B9] font-black uppercase tracking-[0.35em] mb-4">Cập nhật</p>
+              <p className="text-xs text-[#00B0B9] font-black uppercase tracking-[0.35em] mb-4">{t('home', 'latestNews')}</p>
               <h2 className="text-3xl md:text-4xl xl:text-5xl font-black text-[#1a2540] uppercase leading-tight">
-                Tin mới nhất
+                {t('home', 'latestNews')}
               </h2>
             </div>
             <Link href="/news"
@@ -590,7 +596,7 @@ function NewsListSection() {
         ) : news.length === 0 ? (
           <div className="py-16 text-center">
             <div className="w-8 h-px bg-gray-200 mx-auto mb-4" />
-            <p className="text-gray-300 text-sm">Chưa có tin tức nào.</p>
+            <p className="text-gray-300 text-sm">{t('home', 'noNews')}</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-[1.3fr_1fr] gap-0 lg:gap-12">
@@ -630,7 +636,7 @@ function NewsListSection() {
                   </p>
                   <div className="flex items-center gap-2 mt-5 text-[#1a2540] text-xs font-black uppercase tracking-wider
                     group-hover:text-[#00B0B9] transition-colors duration-200">
-                    Đọc tiếp <IconArrow size={11} />
+                    {t('home', 'readMore')} <IconArrow size={11} />
                   </div>
                 </Link>
               )}
@@ -692,11 +698,12 @@ function ContactWrapper({ companyInfo }: { companyInfo: CompanyInfo }) {
 // MAIN EXPORT
 // ─────────────────────────────────────────────────────────────────
 export default function HomeClient({ heroSlides, interiorStyles, architectureTypes, companyInfo }: HomeProps) {
+  const { t } = useLanguage();
 
   if (!heroSlides || heroSlides.length === 0) {
     return (
       <div className="w-full h-screen bg-[#0f1829] flex items-center justify-center">
-        <p className="text-white/20 text-sm">Chưa có slide nào — thêm qua Admin</p>
+        <p className="text-white/20 text-sm">{t('home', 'noSlides')}</p>
       </div>
     );
   }

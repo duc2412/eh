@@ -8,6 +8,7 @@ import Footer from "@/components/Footer";
 import ScrollToTopButton from "@/components/ScrollToTopButton";
 import SchemaMarkup from "@/components/SchemaMarkup";
 import { DataProvider } from "@/contexts/DataContext";
+import { LanguageProvider } from "@/contexts/LanguageContext";
 
 export default function LayoutContent({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -26,14 +27,16 @@ export default function LayoutContent({ children }: { children: React.ReactNode 
   }
 
   return (
-    <DataProvider>
-      <SchemaMarkup />
-      <Header />
-      <main>
-        {children}
-        <ScrollToTopButton />
-      </main>
-      <Footer />
-    </DataProvider>
+    <LanguageProvider>
+      <DataProvider>
+        <SchemaMarkup />
+        <Header />
+        <main>
+          {children}
+          <ScrollToTopButton />
+        </main>
+        <Footer />
+      </DataProvider>
+    </LanguageProvider>
   );
 }

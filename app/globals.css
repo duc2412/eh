@@ -1,7 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400&family=Barlow+Condensed:wght@400;500;600;700;800;900&display=swap');
 @import "tailwindcss";
 
-@theme {
+:root {
   --background: #ffffff;
   --primary: #00B0B9;
   --secondary: #1a2540;
@@ -37,7 +37,7 @@ body {
 .stroke-text {
   color: transparent;
   -webkit-text-stroke: 1px #0e2150;
-  text-stroke: 1px #0e2150;
+  /* Use -webkit-text-stroke for broad browser support. */
 }
 
 /* Smooth transition toàn cục cho link */
@@ -74,15 +74,15 @@ a { transition: color 0.2s ease, opacity 0.2s ease; }
 /* ══ FADE-IN SCROLL REVEAL ══════════════════════════════ */
 .fade-in {
   opacity: 0;
-  transition: opacity 0.85s ease-out, transform 0.85s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: opacity 1.2s cubic-bezier(0.22, 1, 0.36, 1), transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: opacity, transform;
 }
-.fade-in-up    { transform: translateY(28px); }
-.fade-in-down  { transform: translateY(-28px); }
-.fade-in-left  { transform: translateX(-28px); }
-.fade-in-right { transform: translateX(28px); }
-.fade-in-none  { transform: none; }
-.fade-in-visible { opacity: 1 !important; transform: translate(0, 0) !important; }
+.fade-in-up    { transform: translateY(36px) scale(0.985); }
+.fade-in-down  { transform: translateY(-36px) scale(0.985); }
+.fade-in-left  { transform: translateX(-36px) scale(0.985); }
+.fade-in-right { transform: translateX(36px) scale(0.985); }
+.fade-in-none  { transform: scale(0.985); }
+.fade-in-visible { opacity: 1 !important; transform: translate(0, 0) scale(1) !important; }
 
 /* ══ NEWS DETAIL ════════════════════════════════════════ */
 .news-detail h2,.news-detail h3,.news-detail h4 { margin-top: .5em; color: #00B0B9; text-align: left; }
@@ -91,6 +91,32 @@ a { transition: color 0.2s ease, opacity 0.2s ease; }
 /* ══ KEYFRAMES ══════════════════════════════════════════ */
 @keyframes slide-in { from{transform:translateX(100%);opacity:0} to{transform:translateX(0);opacity:1} }
 .animate-slide-in { animation: slide-in .3s ease-out; }
+
+@keyframes project-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(-40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.project-reveal-title {
+  opacity: 0;
+  transform: translateX(-40px);
+  animation: project-slide-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.project-reveal-title--short {
+  animation-duration: 0.9s;
+}
+
+.project-reveal-title--long {
+  animation-duration: 1s;
+  animation-delay: 0.1s;
+}
 
 /* Dùng trong DropdownCard */
 @keyframes scaleUpDown { 0%,100%{transform:scale(1)} 50%{transform:scale(1.2)} }
@@ -101,4 +127,262 @@ a { transition: color 0.2s ease, opacity 0.2s ease; }
   background: linear-gradient(90deg, #f0f0f0 25%, #e8e8e8 50%, #f0f0f0 75%);
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite;
+}
+
+/* Swiper coverflow gallery */
+.gallery-coverflow-swiper {
+  width: 100%;
+  padding-top: 50px;
+  padding-bottom: 50px;
+  overflow: visible;
+}
+
+.gallery-coverflow-swiper .swiper-slide {
+  width: 500px;
+  height: 350px;
+  overflow: hidden;
+  transform: scale(0.85);
+  transition: transform 0.5s ease-in-out;
+}
+
+.gallery-coverflow-swiper .swiper-slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.gallery-coverflow-swiper .swiper-slide-active {
+  transform: scale(1);
+}
+
+.arrow-btn {
+  background: none;
+  border: none;
+  font-size: 28px;
+  cursor: pointer;
+  color: #333;
+  transition: color 0.3s ease;
+}
+
+.arrow-btn:hover {
+  color: #2143b5;
+}
+
+@media (max-width: 992px) {
+  .gallery-coverflow-swiper .swiper-slide {
+    width: 350px;
+    height: 250px;
+  }
+}
+
+@media (max-width: 600px) {
+  .gallery-coverflow-swiper .swiper-slide {
+    width: 250px;
+    height: 180px;
+  }
+}
+
+/* Khung chứa danh sách */
+.detail-list {
+    list-style: none;
+    margin-top: 20px;
+    padding: 0;
+}
+
+.detail-list li {
+    position: relative; /* Để thanh ngang định vị theo từng thẻ li */
+    padding: 20px 0;
+}
+
+/* Bố cục nội dung chữ */
+.content-row {
+    display: flex;
+}
+
+.content-row .label {
+    flex: 1; /* Chiếm 1 phần (bên trái) */
+    font-size: 14px;
+    text-transform: uppercase;
+    font-weight: 500;
+    color: #333;
+}
+
+.content-row .value {
+    flex: 1.5; /* Chiếm 1.5 phần (bên phải) */
+    font-size: 16px;
+    font-weight: 600;
+    color: #000;
+}
+
+.detail-list li {
+    position: relative; /* Để thanh ngang định vị theo từng thẻ li */
+    padding: 20px 0;
+    overflow: hidden;
+}
+
+.has-animated-lines::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 1px;
+    background-color: #1a2540;
+    transform-origin: left;
+    transform: scaleX(0);
+    transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--line-delay, 0ms);
+    will-change: transform;
+}
+
+.has-animated-lines.lines-active::after {
+    transform: scaleX(1);
+}
+
+/* =========================================
+   HIỆU ỨNG THANH NGANG
+   ========================================= */
+
+.animated-line {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 1px; /* Độ dày của vạch kẻ */
+    background-color: #000; /* Màu của vạch kẻ */
+  width: 0; /* Trạng thái ban đầu: ẩn hoàn toàn */
+  transition: width 900ms cubic-bezier(0.22, 1, 0.36, 1); /* smoother reveal */
+}
+
+.animated-line.bottom-line {
+    top: auto;
+    bottom: 0;
+}
+
+/* Hover dim effect for construction cards: giữ thẻ đang hover rõ nét, mờ các thẻ khác */
+.hover-dim-group {
+  position: relative;
+}
+.hover-dim-group .construction-card {
+  transition: opacity 0.25s ease, filter 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+}
+.hover-dim-group:hover .construction-card {
+  opacity: 0.7;
+  filter: blur(4px);
+}
+.hover-dim-group:hover .construction-card:hover {
+  opacity: 1;
+  filter: none;
+}
+
+/* Ensure any overlay/backdrop inside the hovered card does not blur its image */
+.construction-card:hover .pointer-events-none {
+  opacity: 0 !important;
+  filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+.animated-line.active {
+  width: 100%;
+}
+
+.animated-line.bottom-line {
+  bottom: 0;
+  top: auto;
+}
+
+/* Animated lines disabled - using explicit bars instead */
+
+.animated-section-border {
+  position: relative;
+  overflow: hidden;
+}
+
+.animated-section-border::before,
+.animated-section-border::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background-color: #000;
+  transform-origin: left;
+  transform: scaleX(0);
+  transition-property: transform;
+  transition-duration: 2000ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.animated-section-border::before {
+  top: 0;
+  transition-delay: 120ms;
+}
+
+.animated-section-border::after {
+  bottom: 0;
+  transition-delay: 520ms;
+}
+
+.animated-section-border.lines-active::before,
+.animated-section-border.lines-active::after {
+  transform: scaleX(1);
+}
+
+.project-list-grid {
+  position: relative;
+}
+
+/* Continuous vertical dividers for a 3-column grid. Use percentages so dividers
+   remain aligned even when some items are missing. Display from md+ */
+.project-list-grid::before,
+.project-list-grid::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #000;
+  z-index: 10;
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .project-list-grid::before,
+  .project-list-grid::after { display: block; }
+  .project-list-grid::before { left: 33.3333%; transform: translateX(-1px); }
+  .project-list-grid::after  { left: 66.6666%; transform: translateX(-1px); }
+}
+
+/* Remove per-item right borders to avoid double lines; use pseudo-elements instead */
+.project-list-grid > div > div { border-right: none; }
+
+/* Dim surrounding projects when hovering one item */
+.project-list-grid .grid > div {
+  transition: opacity 220ms ease, box-shadow 220ms ease, transform 220ms ease;
+}
+
+.project-list-grid .grid:hover > div {
+  opacity: 0.35;
+}
+
+.project-list-grid .grid > div:hover {
+  opacity: 1 !important;
+  transform: translateY(-6px);
+  box-shadow: 0 18px 40px rgba(15,23,42,0.08);
+  z-index: 30;
+}
+
+/* Construction hover dim effect */
+.construction-hover-grid .construction-card {
+  transition: opacity 0.25s ease, filter 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+}
+.construction-hover-grid:hover .construction-card {
+  opacity: 0.7;
+  filter: blur(4px);
+}
+.construction-hover-grid:hover .construction-card:hover {
+  opacity: 1;
+  filter: none;
 }

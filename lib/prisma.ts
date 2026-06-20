@@ -31,6 +31,30 @@ const createPrismaClient = () => {
     databaseUrl = process.env.DATABASE_URL;
   }
 
+  // If a database URL is present, ensure the connection limit and pgbouncer
+  // flags are set so we don't exhaust server-side client slots (common with
+  // PgBouncer session mode). Apply these adjustments for all environments
+  // where a URL is present.
+  if (databaseUrl) {
+    try {
+      const url = new URL(databaseUrl);
+      // If not already specified, set a low connection limit for Prisma's
+      // connection pool.
+      if (!url.searchParams.has('connection_limit')) {
+        url.searchParams.set('connection_limit', '1');
+      }
+      if (!url.searchParams.has('pool_timeout')) {
+        url.searchParams.set('pool_timeout', '20');
+      }
+      if (!url.searchParams.has('pgbouncer')) {
+        url.searchParams.set('pgbouncer', 'true');
+      }
+      databaseUrl = url.toString();
+    } catch (e) {
+      console.error('Failed to normalize DATABASE_URL for Prisma client', e);
+    }
+  }
+
   const client = new PrismaClient({
     datasources: {
       db: {
